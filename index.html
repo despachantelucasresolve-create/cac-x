@@ -159,6 +159,14 @@ function musica(){if(musicaTimer)return;const baixo=[130.8,98,110,87.3,130.8,98,
  tocar();musicaTimer=setInterval(tocar,300);}
 function destravarSom(){try{const c=ac();if(c&&c.state==='suspended')c.resume();}catch(e){}
  try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}}
+function falarFila(frases){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();
+ let i=0;const prox=()=>{if(i>=frases.length){mascote.classList.remove('falando');return;}
+  const u=new SpeechSynthesisUtterance(frases[i]);u.lang='pt-BR';u.rate=1.02;u.pitch=.92;
+  const voz=speechSynthesis.getVoices().find(v=>/pt[-_]BR/i.test(v.lang));if(voz)u.voice=voz;
+  mascote.classList.add('falando');let ok=false;
+  u.onend=()=>{if(!ok){ok=true;i++;prox();}};speechSynthesis.speak(u);
+  setTimeout(()=>{if(!ok){ok=true;i++;prox();}},Math.max(2600,frases[i].length*95));};
+ prox();}catch(e){}}
 function falar(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();
  const limpo=t.replace(/[📎✍️✔]/g,'').trim();if(!limpo)return;
  const u=new SpeechSynthesisUtterance(limpo);u.lang='pt-BR';u.rate=1.03;u.pitch=.92;
@@ -309,7 +317,11 @@ async function revisao(){await digitando(500);marcarEtapa();
  meio.appendChild(r);
  const a=await botoes([['Enviar para revisão humana','ok',0,1]]);
  return a;}
-function esperaCPF(){return new Promise(res=>{limpar();somMissao();falar('CPF:');
+function esperaCPF(){return new Promise(res=>{limpar();somMissao();
+ falarFila(['Segura essa: a fase um é a sua Certidão Federal.',
+ 'Ela é a primeira das onze esferas que te transformam em CAC, atirador de verdade, no padrão.',
+ 'Só com o seu CPF eu já puxo ela direto da Justiça Federal, enquanto você monta a sua arma na próxima fase.',
+ 'Digita o CPF aí. Completou as onze, seu CAC tá protocolado.']);
  const inp=document.createElement('input');inp.className='quadrocpf';inp.placeholder='CPF:';
  inp.setAttribute('inputmode','numeric');inp.setAttribute('autocomplete','off');
  inp.addEventListener('input',()=>{let v=inp.value.replace(/\D/g,'').slice(0,11);
