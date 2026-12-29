@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CAC X</title>
+<link rel="icon" href="icone-app.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;background:#000;color:#fff;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+.app{width:100%;max-width:480px;height:100dvh;background:radial-gradient(130% 80% at 50% 0%,#0d1522 0%,#000 55%);display:flex;flex-direction:column;padding:24px 20px calc(16px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
+/* Liquid Glass */
+.glass{background:rgba(255,255,255,.07);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
+/* entrada */
+#entrada{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 26%,#12233d 0%,#000 64%);z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .7s;padding:24px;text-align:center}
+#iconeEntrada{width:150px;height:150px;border-radius:34px;animation:entrar 1.8s ease-in-out infinite;box-shadow:0 0 64px rgba(212,175,55,.38),0 22px 54px rgba(0,0,0,.7)}
+@keyframes entrar{0%,100%{transform:scale(1)}50%{transform:scale(1.07) rotate(-1.4deg)}}
+#entrada .marca{color:#e8c97a;font-size:31px;font-weight:800;letter-spacing:.4em;text-indent:.4em}
+#entrada .toque{color:#fff;font-weight:700;letter-spacing:.26em;font-size:13.5px;animation:piscar 1.2s steps(2) infinite}
+@keyframes piscar{50%{opacity:.25}}
+#entrada .jogador{color:#8e8e96;font-size:11px;letter-spacing:.3em;font-weight:700}
+#btnRetomar{display:none;margin-top:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:13px 22px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;backdrop-filter:blur(10px)}
+/* topo */
+.topo{text-align:center;flex:none}
+.mascote{width:124px;height:124px;border-radius:50%;border:3px solid #c9a86a;box-shadow:0 14px 36px rgba(0,0,0,.6),0 0 44px rgba(30,64,120,.35);animation:flutuar 4.6s ease-in-out infinite;background:#0d1522}
+@keyframes flutuar{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.falando{animation:balanco .45s ease-in-out infinite alternate}
+@keyframes balanco{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.pulo{animation:pulo .5s ease!important}
+@keyframes pulo{0%{transform:translateY(0)}35%{transform:translateY(-12px) scale(1.04)}100%{transform:translateY(0)}}
+.marca{margin-top:14px;color:#e8c97a;font-size:26px;font-weight:800;letter-spacing:.4em;text-indent:.4em}
+.online{margin-top:6px;color:#a7c4ae;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.online i{width:11px;height:11px;border-radius:50%;background:#8fce9f}
+.online span.seg{color:#6d7686;font-size:12.5px;letter-spacing:.08em}
+.fases{display:flex;gap:8px;margin-top:18px}
+.fases div{flex:1;height:5px;border-radius:99px;background:#232a36;transition:background .5s}
+.fases div.on{background:linear-gradient(90deg,#c9a86a,#e8c97a)}
+/* centro */
+.meio{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px 0;overflow-y:auto}
+.pedido{width:100%;border-radius:26px;padding:25px 23px;font-size:24px;font-weight:700;line-height:1.32;animation:sobe .38s cubic-bezier(.2,.8,.2,1)}
+.pedido.pequeno{font-size:16.5px;font-weight:500;line-height:1.5}
+.etapa{color:#8e8e96;font-size:15px;animation:sobe .38s}
+.digitando{border-radius:999px;padding:14px 22px;display:flex;gap:6px}
+.digitando i{width:9px;height:9px;border-radius:50%;background:#aeaeb6;animation:pulso 1.1s infinite}
+.digitando i:nth-child(2){animation-delay:.15s}.digitando i:nth-child(3){animation-delay:.3s}
+@keyframes pulso{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+@keyframes sobe{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.acao{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;animation:sobe .3s}
+.acao button{background:#fff;border:0;color:#000;font-weight:700;border-radius:999px;padding:14px 22px;font-size:16.5px;cursor:pointer;font-family:inherit}
+.acao button.sec{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.acao button.ouro{background:linear-gradient(90deg,#c9a86a,#e8c97a);color:#171205}
+.rev{width:100%;border-radius:22px;padding:18px}
+.rev .linha{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.09);font-size:15.5px}
+.rev .linha:last-child{border-bottom:0}
+.rev .rot{color:#9aa3b2}.rev .val{font-weight:700;text-align:right;word-break:break-word}
+.rev button{background:rgba(232,201,122,.16);color:#e8c97a;border:1px solid rgba(232,201,122,.4);border-radius:999px;padding:6px 13px;font-weight:700;cursor:pointer;font-family:inherit;flex:none}
+.peca{position:fixed;left:50%;top:112px;transform:translateX(-50%);color:#e8c97a;font-size:27px;z-index:60;animation:sobeSome .9s ease-out forwards;pointer-events:none}
+@keyframes sobeSome{to{transform:translate(-50%,-48px);opacity:0}}
+.confete{position:fixed;top:-14px;width:8px;height:14px;z-index:99;border-radius:2px;pointer-events:none;animation:queda linear forwards}
+@keyframes queda{to{transform:translateY(108vh) rotate(720deg);opacity:.75}}
+/* rodapé */
+.rodape{flex:none;display:flex;flex-direction:column;gap:12px}
+.campo{border-radius:999px;padding:16px 22px}
+.campo input{width:100%;background:none;border:0;color:#fff;font-size:17.5px;outline:none;font-family:inherit}
+.campo input::placeholder{color:#6d7686}
+.continuar{border:0;border-radius:999px;padding:17px;background:rgba(255,255,255,.1);color:#fff;font-size:17px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:12px;transition:all .3s;border:1px solid rgba(255,255,255,.14)}
+.continuar.pronto{background:linear-gradient(90deg,#c9a86a,#e8c97a);color:#171205;box-shadow:0 10px 30px rgba(212,175,55,.32);border-color:transparent}
+</style></head><body>
+<div id="entrada">
+  <img id="iconeEntrada" src="icone-app.svg" alt="">
+  <div class="marca">CAC X</div>
+  <div class="toque">TOQUE PARA ENTRAR</div>
+  <div class="jogador">AMBIENTE SEGURO • LGPD</div>
+  <button id="btnRetomar">Continuar de onde parou</button>
+</div>
+<div class="app">
+  <div class="topo">
+    <svg class="mascote" id="mascote" viewBox="0 0 200 200" role="img" aria-label="Personagem CAC X">
+      <defs>
+        <linearGradient id="pele" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2c9a4"/><stop offset="1" stop-color="#dfa878"/></linearGradient>
+        <linearGradient id="marinho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#274b78"/><stop offset="1" stop-color="#122a49"/></linearGradient>
+        <linearGradient id="colete" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3a5f"/><stop offset="1" stop-color="#0d1e36"/></linearGradient>
+      </defs>
+      <rect width="200" height="200" fill="#0d1522"/>
+      <path d="M28 200c4-38 30-58 72-58s68 20 72 58Z" fill="url(#colete)"/>
+      <path d="M62 148h76v52H62z" fill="#16304f"/>
+      <path d="M62 162h76M62 178h76" stroke="#0a1a2e" stroke-width="5"/>
+      <rect x="88" y="146" width="24" height="30" rx="4" fill="#c9a86a"/>
+      <path d="M40 158l22-8M160 158l-22-8" stroke="#0a1a2e" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="100" cy="96" r="40" fill="url(#pele)"/>
+      <path d="M60 92a40 40 0 0 1 80 0l-6 4a46 10 0 0 0-68 0Z" fill="#0e2238"/>
+      <path d="M58 84c2-20 20-32 42-32s40 12 42 32c-14-7-28-10-42-10s-28 3-42 10Z" fill="url(#marinho)"/>
+      <path d="M138 66c8 2 12 8 11 15l-9-3c1-5 0-9-2-12Z" fill="#0e2238"/>
+      <circle cx="141" cy="58" r="4" fill="#c9a86a"/>
+      <rect x="66" y="90" width="68" height="15" rx="7.5" fill="#0a1420"/>
+      <rect x="70" y="93" width="27" height="9" rx="4.5" fill="#2e5f8a"/><rect x="103" y="93" width="27" height="9" rx="4.5" fill="#2e5f8a"/>
+      <path d="M88 122q12 8 24 0" stroke="#8a5a34" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M76 132q24 10 48 0l-4 12a52 14 0 0 1-40 0Z" fill="#c98d5f" opacity=".55"/>
+      <path d="M56 96a6 12 0 0 1 4-11M144 96a6 12 0 0 0-4-11" stroke="#122a49" stroke-width="6" fill="none"/>
+      <rect x="146" y="98" width="5" height="16" rx="2.5" fill="#122a49"/>
+    </svg>
+    <div class="marca">CAC X</div>
+    <div class="online"><i></i><span id="status">Online</span><span class="seg">• ambiente seguro</span></div>
+    <div class="fases" id="fases"><div></div><div></div><div></div><div></div><div></div></div>
+  </div>
+  <div class="meio" id="meio"></div>
+  <div class="rodape" id="rodape" style="visibility:hidden">
+    <div class="campo glass"><input id="texto" placeholder="Sua resposta..." autocomplete="off"></div>
+    <button class="continuar" id="btnContinuar">Continuar <span>→</span></button>
+  </div>
+</div>
+<input type="file" id="arquivo" hidden>
+<script>
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function nota(f,t0,dur,tipo,vol){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();
+ o.type=tipo||'sine';o.frequency.value=f;const t=c.currentTime+t0;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.14,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05);}
+const somEntrada=()=>[261.6,329.6,392,523.3].forEach((f,i)=>nota(f,i*.13,2.4,'triangle',.11));
+const somMissao=()=>{nota(587,0,.13,'triangle',.09);nota(880,.06,.18,'triangle',.07);};
+const somMoeda=()=>{nota(987,0,.08,'square',.045);nota(1318,.07,.3,'square',.045);};
+const somVitoria=()=>[523,659,784,1046,784,1046,1318].forEach((f,i)=>nota(f,i*.11,.5,'triangle',.11));
+const meio=document.getElementById('meio'),campo=document.getElementById('texto'),
+ btn=document.getElementById('btnContinuar'),statusEl=document.getElementById('status'),
+ mascEl=document.getElementById('mascote'),fileEl=document.getElementById('arquivo'),
+ rodape=document.getElementById('rodape');
+let dados={pasta:null},uploadResolve=null,etapaAtual=0,passoIdx=0;
+const faseDe=[1,1,1,2,2,3,3,3,4,4,5];
+function salvar(){try{localStorage.setItem('cacx_progresso',JSON.stringify({passoIdx,dados}));}catch(e){}}
+function marcarEtapa(){const e=faseDe[Math.min(passoIdx,10)];
+ if(e!==etapaAtual){etapaAtual=e;document.querySelectorAll('#fases div').forEach((d,i)=>d.classList.toggle('on',i<e));}
+ const cap=document.getElementById('etapaTxt');if(cap)cap.textContent='Etapa '+e+' de 5';}
+function limpar(){meio.innerHTML='';}
+function digitando(ms){return new Promise(r=>{limpar();statusEl.textContent='processando';mascEl.classList.add('falando');
+ const d=document.createElement('div');d.className='digitando glass';d.innerHTML='<i></i><i></i><i></i>';meio.appendChild(d);
+ setTimeout(()=>{mascEl.classList.remove('falando');statusEl.textContent='Online';r();},ms);});}
+async function pedido(t,ms,pequeno){await digitando(ms||600);somMissao();marcarEtapa();
+ const d=document.createElement('div');d.className='pedido glass'+(pequeno?' pequeno':'');d.textContent=t;meio.appendChild(d);
+ const c=document.createElement('div');c.className='etapa';c.id='etapaTxt';c.textContent='Etapa '+etapaAtual+' de 5';meio.appendChild(c);}
+function botoes(lista){return new Promise(res=>{const div=document.createElement('div');div.className='acao';
+ lista.forEach(([rotulo,valor,sec,ouro])=>{const b=document.createElement('button');b.textContent=rotulo;
+  if(sec)b.className='sec';if(ouro)b.className='ouro';
+  b.onclick=()=>{div.remove();res(valor);};div.appendChild(b);});meio.appendChild(div);});}
+function esperaTexto(inicial){return new Promise(res=>{rodape.style.visibility='visible';btn.classList.remove('pronto');campo.value=inicial||'';
+ const upd=()=>btn.classList.toggle('pronto',campo.value.trim().length>0);upd();
+ campo.addEventListener('input',upd);
+ const h=e=>{if(e.key==='Enter'||e.type==='click'){const v=campo.value.trim();if(!v)return;
+  campo.removeEventListener('input',upd);campo.removeEventListener('keydown',h);btn.removeEventListener('click',h);
+  rodape.style.visibility='hidden';res(v);}};
+ campo.addEventListener('keydown',h);btn.addEventListener('click',h);setTimeout(()=>campo.focus(),60);});}
+function esperaUpload(){return new Promise(res=>{uploadResolve=res;fileEl.value='';fileEl.click();});}
+fileEl.addEventListener('change',()=>{const f=fileEl.files[0];if(uploadResolve){const r=uploadResolve;uploadResolve=null;
+ if(f){if(dados.pasta)dados.pasta.anexos.push(f.name);r(f.name);}else r(null);}});
+function feito(){passoIdx++;somMoeda();salvar();
+ const f=document.createElement('div');f.className='peca';f.textContent='✔';document.body.appendChild(f);setTimeout(()=>f.remove(),950);
+ mascEl.classList.remove('pulo');void mascEl.offsetWidth;mascEl.classList.add('pulo');marcarEtapa();}
+async function ok(){await pedido('✔',320);}
+async function doc(ordem){await pedido(ordem);
+ const a=await botoes([['📎 Enviar','up'],['Não tenho','skip',1]]);
+ if(a==='up'){const n=await esperaUpload();if(n){await ok();feito();return;}} feito();}
+function vitoria(){const cores=['#d4af37','#f6d47c','#ffffff','#7fb2e0'];
+ for(let i=0;i<42;i++){const c=document.createElement('div');c.className='confete';
+  c.style.left=(Math.random()*100)+'%';c.style.background=cores[i%4];
+  c.style.animationDuration=(2.2+Math.random()*1.8)+'s';c.style.animationDelay=(Math.random()*.5)+'s';
+  document.body.appendChild(c);setTimeout(()=>c.remove(),4800);}}
+async function revisao(){await digitando(500);marcarEtapa();
+ const d=document.createElement('div');d.className='pedido glass pequeno';d.textContent='Confira suas informações. Toque em Corrigir no que precisar.';meio.appendChild(d);
+ const c=document.createElement('div');c.className='etapa';c.id='etapaTxt';c.textContent='Etapa '+etapaAtual+' de 5';meio.appendChild(c);
+ const r=document.createElement('div');r.className='rev glass';
+ const linhas=[['Nome',dados.nome,'nome'],['CPF',dados.cpf?dados.cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):null,'cpf'],['Profissão',dados.profissao,'profissao'],['Documentos',(dados.pasta&&dados.pasta.anexos.length?dados.pasta.anexos.join(', '):'nenhum ainda'),null]];
+ linhas.forEach(([rot,val])=>{const l=document.createElement('div');l.className='linha';
+  l.innerHTML='<span class="rot"></span><span class="val"></span>';l.children[0].textContent=rot;l.children[1].textContent=val||'—';r.appendChild(l);});
+ [['Nome','nome'],['CPF','cpf'],['Profissão','profissao']].forEach(([rot])=>{
+  const l=[...r.children].find(x=>x.children[0].textContent===rot);if(!l)return;
+  const b=document.createElement('button');b.textContent='Corrigir';
+  b.onclick=async()=>{const atual=rot==='CPF'?dados.cpf:(rot==='Nome'?dados.nome:dados.profissao);
+   const v=await esperaTexto(atual||'');
+   if(rot==='Nome'){dados.nome=v;if(dados.pasta)dados.pasta.nome=v;}
+   if(rot==='CPF'){dados.cpf=v.replace(/\D/g,'');if(dados.pasta)dados.pasta.cpf=dados.cpf;}
+   if(rot==='Profissão'){dados.profissao=v;}
+   salvar();revisao();};
+  l.appendChild(b);});
+ meio.appendChild(r);
+ const a=await botoes([['Enviar para revisão humana','ok',0,1]]);
+ return a;}
+const passos=[
+ async()=>{await pedido('Como podemos chamar você?');
+  dados.nome=await esperaTexto();
+  dados.pasta={id:'P'+Date.now().toString(36).toUpperCase(),nome:dados.nome,cpf:null,anexos:[],consentimento:new Date().toISOString()};feito();},
+ async()=>{await pedido('CPF.');
+  let cpf='';do{cpf=(await esperaTexto()).replace(/\D/g,'');if(cpf.length!==11)await pedido('11 números.',380);}while(cpf.length!==11);
+  dados.cpf=cpf;if(dados.pasta)dados.pasta.cpf=cpf;feito();},
+ async()=>{await pedido('Profissão.');dados.profissao=await esperaTexto();feito();},
+ async()=>doc('Foto do documento.'),
+ async()=>doc('Comprovante de endereço.'),
+ async()=>doc('Laudo psicológico.'),
+ async()=>doc('Laudo de tiro.'),
+ async()=>{await pedido('Filiação ao clube.');
+  const a=await botoes([['📎 Enviar','up'],['Clube envia','clube'],['Não tenho','skip',1]]);
+  if(a==='up'){const n=await esperaUpload();if(n){await ok();feito();return;}}
+  if(a==='clube'){await ok();} feito();},
+ async()=>{await pedido('Declaração pronta. Assine no papel e envie a foto.',600,1);
+  const a=await botoes([['📎 Enviar assinada','up'],['Depois','skip',1]]);
+  if(a==='up'){const n=await esperaUpload();if(n){await ok();feito();return;}} feito();},
+ async()=>{await digitando(1000);somMoeda();feito();},
+ async()=>{await revisao();
+  try{localStorage.removeItem('cacx_progresso');}catch(e){}
+  await pedido('Recebido. Um humano revisa tudo antes de qualquer uso oficial. A autenticação no gov.br é feita somente por você, no site oficial do governo.',900,1);
+  vitoria();somVitoria();}
+];
+async function consentir(){await pedido('Antes de começar: seus dados são usados só para montar o seu processo, ficam privados e você pode corrigir tudo no final. Nada de senha ou código gov.br é pedido aqui.',800,1);
+ const a=await botoes([['Entendi e aceito','ok',0,1],['Não aceito','nao',1]]);
+ if(a!=='ok'){await pedido('Tudo bem. Sem o aceite, não coletamos nada. Você pode fechar esta página.',700,1);throw new Error('sem-consentimento');}}
+async function jogar(de){try{await consentir();}catch(e){return;}
+ for(let i=de;i<passos.length;i++)await passos[i]();}
+let salvo=null;try{salvo=JSON.parse(localStorage.getItem('cacx_progresso')||'null');}catch(e){}
+if(salvo&&salvo.passoIdx>0&&salvo.passoIdx<passos.length){dados=salvo.dados;passoIdx=salvo.passoIdx;
+ document.getElementById('btnRetomar').style.display='block';marcarEtapa();}
+document.getElementById('btnRetomar').addEventListener('click',e=>{e.stopPropagation();somEntrada();
+ const en=document.getElementById('entrada');en.style.opacity='0';setTimeout(()=>en.remove(),720);jogar(passoIdx);});
+document.getElementById('entrada').addEventListener('click',()=>{
+ somEntrada();const e=document.getElementById('entrada');e.style.opacity='0';setTimeout(()=>e.remove(),720);
+ try{localStorage.removeItem('cacx_progresso');}catch(err){}
+ dados={pasta:null};passoIdx=0;jogar(0);});
+</script>
+</body></html>
