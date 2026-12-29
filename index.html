@@ -28,6 +28,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe
 #entrada .toque{color:#fff;font-weight:700;letter-spacing:.26em;font-size:13.5px;animation:piscar 1.2s steps(2) infinite}
 @keyframes piscar{50%{opacity:.25}}
 #entrada .jogador{color:#8e8e96;font-size:11px;letter-spacing:.3em;font-weight:700}
+#entrada .salvoaqui{color:#ffe9a3;font-size:14.5px;font-weight:700;line-height:1.35;max-width:320px}
 #btnEntrar{margin-top:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:13px 22px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;backdrop-filter:blur(10px)}
 #btnRetomar{display:none;margin-top:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:13px 22px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;backdrop-filter:blur(10px)}
 /* topo */
@@ -368,7 +369,7 @@ const meio=document.getElementById('meio'),campo=document.getElementById('texto'
  btn=document.getElementById('btnContinuar'),statusEl=document.getElementById('status'),
  mascEl=document.getElementById('mascote'),rodape=document.getElementById('rodape');
 let dados={},passoIdx=0;
-function salvar(){try{localStorage.setItem('cacx_progresso',JSON.stringify({v:2,passoIdx,dados}));}catch(e){}}
+function salvar(){try{localStorage.setItem('cacx_progresso',JSON.stringify({v:2,passoIdx,dados,assinatura:passoIdx>=12?assinaturaImg:undefined}));}catch(e){}}
 function limpar(){meio.innerHTML='';document.querySelector('.app').classList.remove('assinando');}
 function botoes(lista){return new Promise(res=>{const div=document.createElement('div');div.className='acao';
  lista.forEach(([rotulo,valor,sec,ouro])=>{const b=document.createElement('button');b.textContent=rotulo;
@@ -535,7 +536,7 @@ async function finalizar(){const bv=document.getElementById('btnVoltar');bv.styl
  const z=document.createElement('a');z.className='btnBaixar zap';z.href='https://wa.me/'+ZAP+'?text='+encodeURIComponent(msg);z.target='_blank';z.rel='noopener';z.textContent=(blob?'2. ':'')+'Enviar meus dados no WhatsApp';ac.appendChild(z);
  const ct=document.createElement('button');ct.type='button';ct.className='btnBaixar cert';ct.textContent=(blob?'3. ':'')+'Emitir minhas 4 certidões';ct.onclick=()=>verCertidoes(d);ac.appendChild(ct);
  meio.appendChild(ac);const o=document.createElement('div');o.className='etapa';o.style.textAlign='center';o.textContent='Seus dados foram enviados. Chama no WhatsApp para garantir a vaga e mandar o PDF e a foto do documento.';meio.appendChild(o);
- try{localStorage.removeItem('cacx_progresso');}catch(e){}}
+ salvar();}
 const PLANILHA='https://docs.google.com/forms/d/e/1FAIpQLSehwbUhIF3Ii5uB7mvdXnEdUqZ6JhSMAszXWyq7A0xyJstcVw/formResponse';
 const ENTRADAS={email:1914327974,cpf:511872790,nome:1378686334,nascimento:106508309,mae:779895781,pai:1077551322,cidadeNasc:747762517,whats:1126905023,docTipo:90705582,docEmissao:404578380,profissao:1128333011};
 /* Grava o que já foi respondido a cada passo; cada envio vira uma linha, a última é a mais completa. */
@@ -558,14 +559,18 @@ async function jogar(de){const bv=document.getElementById('btnVoltar');rodape.st
  finalizar();}
 let salvo=null;try{salvo=JSON.parse(localStorage.getItem('cacx_progresso')||'null');}catch(e){}
 if(!salvo||salvo.v!==2){try{localStorage.removeItem('cacx_progresso');}catch(e){}salvo=null;}
-if(salvo&&salvo.passoIdx>0&&salvo.passoIdx<passos.length)document.getElementById('btnRetomar').style.display='block';
+const temCadastro=!!(salvo&&salvo.passoIdx>0&&salvo.passoIdx<=passos.length&&salvo.dados);
+if(temCadastro){const br=document.getElementById('btnRetomar'),pn=String(salvo.dados.nome||'').trim().split(/\s+/)[0],ola=document.createElement('div');
+ ola.className='salvoaqui';ola.textContent=(pn?'Olá, '+pn.charAt(0).toUpperCase()+pn.slice(1).toLowerCase()+'. ':'')+(salvo.passoIdx>=passos.length?'Seu cadastro está completo. Toque para ver o seu PDF.':'Seu cadastro está salvo. Toque para continuar.');
+ br.parentNode.insertBefore(ola,br);br.textContent='Não é você? Começar outro cadastro';br.style.display='block';
+ document.getElementById('btnEntrar').style.display='none';const dt=document.querySelector('#entrada .dica .txt');if(dt)dt.textContent='CONTINUAR';}
 document.getElementById('btnVoltar').addEventListener('click',e=>{e.stopPropagation();pedirVoltar();});
 let entrou=false;
 function entrar(de){if(entrou)return;entrou=true;destravarSom();musica();somEntrada();const en=document.getElementById('entrada');en.style.opacity='0';setTimeout(()=>en.remove(),700);
- if(!de){try{localStorage.removeItem('cacx_progresso');}catch(e){}dados={};}else dados=salvo.dados;if(!de)sessao=null;jogar(de);}
-document.getElementById('btnRetomar').addEventListener('click',e=>{e.stopPropagation();entrar(salvo.passoIdx);});
+ if(!de){try{localStorage.removeItem('cacx_progresso');}catch(e){}dados={};}else{dados=salvo.dados;if(salvo.assinatura)assinaturaImg=salvo.assinatura;}if(!de)sessao=null;jogar(de);}
+document.getElementById('btnRetomar').addEventListener('click',e=>{e.stopPropagation();entrar(0);});
 document.getElementById('btnEntrar').addEventListener('click',e=>{e.stopPropagation();jaTem=true;entrar(0);});
-document.getElementById('entrada').addEventListener('click',()=>entrar(0));
+document.getElementById('entrada').addEventListener('click',()=>entrar(temCadastro?salvo.passoIdx:0));
 /* Música em todo o site: começa no primeiro toque e volta quando a pessoa retorna à tela. */
 let mudo=false;const bs=document.getElementById('btnSom');
 function pararMusica(){clearInterval(musicaTimer);musicaTimer=null;}
