@@ -240,8 +240,16 @@ button,input,.peca,.slot{touch-action:manipulation}
 .quadrodado{margin:0 auto}.quadrodado input{font-size:21px}
 .errodado{min-height:22px;color:#ffb4a8;font-size:16px;font-weight:600;text-align:center}
 .contrato{max-height:34dvh;font-size:15px}.contrato p{margin:6px 0 10px}
-#assina{height:130px;flex:none;cursor:crosshair;background:#f7f7f5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 80'%3E%3Ctext x='160' y='47' text-anchor='middle' font-family='Arial,sans-serif' font-size='19' font-weight='700' fill='%2312233d' fill-opacity='.2'%3EASSINE AQUI%3C/text%3E%3C/svg%3E") center/contain no-repeat}
+#assina{height:clamp(100px,22dvh,130px);flex:none;cursor:crosshair;background:#f7f7f5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 80'%3E%3Ctext x='160' y='47' text-anchor='middle' font-family='Arial,sans-serif' font-size='19' font-weight='700' fill='%2312233d' fill-opacity='.2'%3EASSINE AQUI%3C/text%3E%3C/svg%3E") center/contain no-repeat}
 #assina.riscado{background-image:none}
+.notaassina{width:100%;text-align:center;font-size:14px;line-height:1.35;color:#aeb6c4}
+.notaassina.erro span{color:#ffb4a8;font-weight:600}
+.linkdocs{background:none;border:0;padding:0;color:#ffe9a3;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.verdocs{position:absolute;inset:0;z-index:95;background:#070b12;display:flex;flex-direction:column;gap:12px;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.verdocs-txt{flex:1;overflow-y:auto;font-size:15px;line-height:1.55;color:#cfd6e4;padding:4px}
+.verdocs-txt b{display:block;color:#fff;margin:14px 0 6px}.verdocs-txt p{margin:6px 0 10px}
+.verdocs-fechar{flex:none;border:0;border-radius:999px;padding:15px;font:inherit;font-size:16.5px;font-weight:700;background:linear-gradient(90deg,#c9a86a,#e8c97a);color:#171205;cursor:pointer}
+@media (max-height:600px){.assinando .mascote{height:54px}}
 .contrato{min-height:76px}
 .finais{display:flex;flex-direction:column;gap:14px;width:100%;margin-top:8px}.finais a{text-align:center;padding:17px 18px;font-size:17px}
 .btnBaixar.zap{background:linear-gradient(180deg,#4be38a,#1faa59);color:#04240f;box-shadow:0 4px 0 #0c6b35,0 12px 26px rgba(0,0,0,.5)}
@@ -345,7 +353,7 @@ const meio=document.getElementById('meio'),campo=document.getElementById('texto'
  mascEl=document.getElementById('mascote'),rodape=document.getElementById('rodape');
 let dados={},passoIdx=0;
 function salvar(){try{localStorage.setItem('cacx_progresso',JSON.stringify({v:2,passoIdx,dados}));}catch(e){}}
-function limpar(){meio.innerHTML='';}
+function limpar(){meio.innerHTML='';document.querySelector('.app').classList.remove('assinando');}
 function botoes(lista){return new Promise(res=>{const div=document.createElement('div');div.className='acao';
  lista.forEach(([rotulo,valor,sec,ouro])=>{const b=document.createElement('button');b.textContent=rotulo;
   if(sec)b.className='sec';if(ouro)b.className='ouro';
@@ -441,20 +449,23 @@ function textos(){const d=dados,q=d.nome+', nascido(a) em '+d.nascimento+', natu
  l.push(['TERMO DE COMPROMISSO (ANEXO A)',['Eu, '+c+', ao requerer a concessão do Certificado de Registro (CR) de CAC, COMPROMETO-ME a:','I. utilizar armas de fogo, munições e demais produtos controlados estritamente dentro da legislação vigente e das finalidades declaradas neste processo;','II. manter as armas guardadas em local seguro, fora do alcance de menores e de terceiros não autorizados;','III. comunicar imediatamente à autoridade competente qualquer extravio, furto ou roubo de arma ou documento;','IV. manter atualizados meus dados cadastrais e renovar o Certificado de Registro dentro do prazo legal;','V. apresentar os documentos e laudos exigidos sempre que solicitado pelo órgão fiscalizador.','Estou ciente de que o descumprimento deste termo pode acarretar o cancelamento do registro e as demais sanções previstas em lei.']],
  ['DECLARAÇÃO DE GUARDA',['Eu, '+c+', DECLARO, sob as penas da lei, que possuo local seguro e adequado para a guarda das armas de fogo, munições e demais produtos controlados que vier a adquirir na condição de CAC, em cofre ou compartimento com acesso restrito, fora do alcance de menores de idade e de terceiros não autorizados.','Comprometo-me a manter a guarda nesses termos durante toda a vigência do Certificado de Registro e a comunicar imediatamente à autoridade competente qualquer extravio, furto ou roubo.','Estou ciente de que a falsidade desta declaração me sujeita às sanções previstas em lei, inclusive o cancelamento do registro.']]);
  return l;}
-function assinarTudo(){return new Promise(res=>{limpar();marcarEtapa();falar('Leia os documentos e assine no quadro branco.');
- const h=document.createElement('div');h.className='pergunta';h.textContent='Leia e assine no quadro branco';meio.appendChild(h);
- const c=document.createElement('div');c.className='contrato glass';
- textos().forEach(([t,ps])=>{const b=document.createElement('b');b.textContent=t;c.appendChild(b);ps.forEach(x=>{const p=document.createElement('p');p.textContent=x;c.appendChild(p);});});meio.appendChild(c);
+function verDocumentos(){const o=document.createElement('div');o.className='verdocs';const c=document.createElement('div');c.className='verdocs-txt';
+ textos().forEach(([t,ps])=>{const b=document.createElement('b');b.textContent=t;c.appendChild(b);ps.forEach(x=>{const p=document.createElement('p');p.textContent=x;c.appendChild(p);});});
+ const f=document.createElement('button');f.type='button';f.className='verdocs-fechar';f.textContent='Fechar';f.onclick=()=>o.remove();o.append(c,f);document.querySelector('.app').appendChild(o);}
+function assinarTudo(){return new Promise(res=>{limpar();marcarEtapa();falar('Assine no quadro branco.');document.querySelector('.app').classList.add('assinando');
+ const h=document.createElement('div');h.className='pergunta';h.textContent='Assine no quadro branco';meio.appendChild(h);
  const cv=document.createElement('canvas');cv.id='assina';meio.appendChild(cv);const x=cv.getContext('2d');let on=false,n=0;
  const r0=cv.getBoundingClientRect();cv.width=r0.width*2;cv.height=r0.height*2;x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#12233d';
  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];};
  cv.addEventListener('pointerdown',e=>{on=true;cv.classList.add('riscado');try{cv.setPointerCapture(e.pointerId);}catch(_){}x.beginPath();x.moveTo(...pos(e));});
  cv.addEventListener('pointermove',e=>{if(!on)return;x.lineTo(...pos(e));x.stroke();n++;});
  ['pointerup','pointercancel'].forEach(v=>cv.addEventListener(v,()=>{on=false;}));
- const er=document.createElement('div');er.className='errodado';meio.appendChild(er);
+ const er=document.createElement('div');er.className='notaassina';const tx=document.createElement('span');tx.textContent='A assinatura vale para os documentos do seu processo. ';
+ const lk=document.createElement('button');lk.type='button';lk.className='linkdocs';lk.textContent='Ver documentos';lk.onclick=verDocumentos;er.append(tx,lk);meio.appendChild(er);
+ cv.addEventListener('pointerdown',()=>{if(er.classList.contains('erro')){er.classList.remove('erro');tx.textContent='A assinatura vale para os documentos do seu processo. ';}});
  const a=document.createElement('div');a.className='acao';const l=document.createElement('button');l.className='sec';l.textContent='Limpar';l.onclick=()=>{x.clearRect(0,0,cv.width,cv.height);n=0;cv.classList.remove('riscado');};
- const b=document.createElement('button');b.className='ouro';b.textContent='Li e assino';
- b.onclick=()=>{if(n<8){er.textContent='Faça a sua assinatura no quadro branco, com o dedo ou com o mouse.';somErro();return;}assinaturaImg=cv.toDataURL('image/png');res();};
+ const b=document.createElement('button');b.className='ouro';b.textContent='Assinar';
+ b.onclick=()=>{if(n<8){tx.textContent='Assine no quadro branco, com o dedo ou com o mouse. ';er.classList.add('erro');somErro();return;}assinaturaImg=cv.toDataURL('image/png');res();};
  a.append(l,b);meio.appendChild(a);});}
 let assinaturaImg=null;
 function gerarPDF(){const J=window.jspdf.jsPDF,p=new J({unit:'mm',format:'a4'}),ag=new Date(),dt=ag.toLocaleDateString('pt-BR'),hr=ag.toLocaleTimeString('pt-BR');
