@@ -334,7 +334,7 @@ function vitoria(){const cores=['#d4af37','#f6d47c','#ffffff','#7fb2e0'];
   c.style.animationDuration=(2.2+Math.random()*1.8)+'s';c.style.animationDelay=(Math.random()*.5)+'s';
   document.body.appendChild(c);setTimeout(()=>c.remove(),4800);}}
 const ZAP='5531998621213';
-const CAMPOS=[['email','E-mail'],['cpf','CPF'],['nome','Nome'],['nascimento','Nasc.'],['mae','Mãe'],['pai','Pai'],['cidadeNasc','Cidade'],['whats','Zap'],['docTipo','RG/CNH'],['docEmissao','Emissão'],['profissao','Profissão'],['assinado','Assinar']];
+const CAMPOS=[['email','Login'],['cpf','CPF'],['nome','Nome'],['nascimento','Nasc.'],['mae','Mãe'],['pai','Pai'],['cidadeNasc','Cidade'],['whats','Zap'],['docTipo','RG/CNH'],['docEmissao','Emissão'],['profissao','Profissão'],['assinado','Assinar']];
 function marcarEtapa(){const f=document.getElementById('fases');
  if(f.children.length!==CAMPOS.length)f.innerHTML=CAMPOS.map(c=>'<div><i></i><span>'+c[1]+'</span></div>').join('');
  [...f.children].forEach((d,i)=>{d.classList.toggle('on',!!dados[CAMPOS[i][0]]);d.classList.toggle('vez',i===passoIdx);});}
@@ -348,12 +348,12 @@ function bloco(t,cls){const d=document.createElement('div');d.className='pedido 
 /* Um dado por tela, com conferência. O valor já digitado volta preenchido. */
 function perguntar(p){return new Promise(res=>{limpar();marcarEtapa();somMissao();falar(p.t);
  const h=document.createElement('div');h.className='pergunta';h.textContent=p.t;meio.appendChild(h);
- const box=document.createElement('div');box.className='quadrodado';const inp=document.createElement('input');
- inp.type=p.tipo==='email'?'email':'text';inp.placeholder=p.ph;inp.autocomplete='off';inp.setAttribute('aria-label',p.t);
+ const box=document.createElement('div');box.className='quadrodado';const inp=document.createElement('input');if(p.tipo==='senha')document.getElementById('btnVoltar').style.display='block';
+ inp.type=p.tipo==='email'?'email':p.tipo==='senha'?'password':'text';inp.placeholder=p.ph;inp.autocomplete='off';inp.setAttribute('aria-label',p.t);
  if(['cpf','data','fone'].includes(p.tipo))inp.setAttribute('inputmode','numeric');
  const go=document.createElement('button');go.type='button';go.textContent='➤';go.className='vai';go.setAttribute('aria-label','Avançar');
  const er=document.createElement('div');er.className='errodado';er.setAttribute('role','alert');
- box.append(inp,go);meio.append(box,er);
+ box.append(inp,go);if(p.nota){const nt=document.createElement('div');nt.className='etapa';nt.style.textAlign='center';nt.textContent=p.nota;meio.appendChild(nt);}meio.append(box,er);
  const fmt=()=>{let d=inp.value.replace(/\D/g,'');
   if(p.tipo==='cpf')inp.value=d.slice(0,11).replace(/(\d{3})(?=\d)/,'$1.').replace(/^(\d{3}\.\d{3})(?=\d)/,'$1.').replace(/^(\d{3}\.\d{3}\.\d{3})(?=\d)/,'$1-');
   if(p.tipo==='data'){d=d.slice(0,8);inp.value=d.slice(0,2)+(d.length>2?'/'+d.slice(2,4):'')+(d.length>4?'/'+d.slice(4):'');}
@@ -363,17 +363,24 @@ function perguntar(p){return new Promise(res=>{limpar();marcarEtapa();somMissao(
   if(p.tipo==='cpf'&&!cpfOk(v.replace(/\D/g,'')))return 'Esse CPF não bate. Confere os números.';
   if(p.tipo==='data'&&!lerData(v))return 'Confere a data: dia/mês/ano.';
   if(p.tipo==='fone'&&v.replace(/\D/g,'').length!==11)return 'Coloca o DDD e os 9 números.';
+  if(p.tipo==='senha'&&v.length<6)return 'A senha precisa de 6 letras ou números, no mínimo.';
   if(p.tipo==='nome'&&v.split(/\s+/).length<2)return 'Coloca o nome completo.';return '';};
  const fim=()=>{const v=inp.value.trim(),e=valida(v);if(e){er.textContent=e;somErro();box.classList.remove('tremer');void box.offsetWidth;box.classList.add('tremer');return;}
   inp.blur();res(p.tipo==='cpf'?v.replace(/\D/g,''):v);};
- const at=dados[p.k];if(at)inp.value=p.tipo==='cpf'?cpfFmt(at):at;
+ if(p.erro)er.textContent=p.erro;const at=dados[p.k];if(at)inp.value=p.tipo==='cpf'?cpfFmt(at):at;
  inp.addEventListener('input',()=>{er.textContent='';fmt();});
  inp.addEventListener('keydown',e=>{if(e.key==='Enter')fim();});go.addEventListener('click',fim);
  setTimeout(()=>{try{inp.focus({preventScroll:true});}catch(e){}},80);});}
 async function escolher(t,ops){limpar();marcarEtapa();somMissao();falar(t);const h=document.createElement('div');h.className='pergunta';h.textContent=t;meio.appendChild(h);return botoes(ops);}
 const P=(k,t,ph,tipo)=>async()=>{dados[k]=await perguntar({k,t,ph,tipo});};
 const passos=[
- P('email','Qual é o seu e-mail?','voce@email.com','email'),
+ async()=>{let erro='';for(;;){dados.email=await perguntar({k:'email',t:'Qual é o seu e-mail?',ph:'voce@email.com',tipo:'email',erro});erro='';
+   for(;;){const senha=await perguntar({k:'_',t:'Agora a sua senha',ph:'Mínimo 6',tipo:'senha',erro,nota:'Primeira vez? Crie uma agora. Já jogou? Use a mesma.'});
+    const x=await banco('cacx_entrar',{p_email:dados.email,p_senha:senha});
+    if(!x)return; /* sem conexão com o login: segue o jogo e continua gravando no formulário */
+    if(x.token){sessao=x.token;try{localStorage.setItem('cacx_sessao',sessao);}catch(e){}
+     if(x.passo>0){dados=x.dados;assinaturaImg=x.assinatura;return {ir:x.passo};}return;}
+    erro=x.erro==='bloqueado'?'Muitas tentativas. Espere 15 minutos ou chame o Lucas no WhatsApp.':x.erro==='senha_errada'?'Esse e-mail já tem senha, e não é essa. Tenta de novo ou toque em Voltar para trocar o e-mail.':'Não deu certo. Tenta de novo.';}}},
  P('cpf','Agora o seu CPF','000.000.000-00','cpf'),
  P('nome','Seu nome completo','Igual ao documento','nome'),
  async()=>{dados.nascimento=await perguntar({k:'nascimento',t:'Data de nascimento',ph:'DD/MM/AAAA',tipo:'data'});
@@ -444,14 +451,19 @@ const ENTRADAS={email:1914327974,cpf:511872790,nome:1378686334,nascimento:106508
 /* Grava o que já foi respondido a cada passo; cada envio vira uma linha, a última é a mais completa. */
 function gravar(etapa){try{const p=new URLSearchParams();for(const k in ENTRADAS)if(dados[k])p.append('entry.'+ENTRADAS[k],k==='cpf'?cpfFmt(dados[k]):String(dados[k]));
  p.append('entry.756361245',etapa);fetch(PLANILHA,{method:'POST',mode:'no-cors',keepalive:true,body:p}).catch(()=>{});}catch(e){}}
+const BANCO='https://pkrmypvkebmwtteixnrx.supabase.co/rest/v1/rpc/',CHAVE='sb_publishable_Vf_CQCWLTbZPEWfQ9Lkg6A_BNsIznw_';
+let sessao=null;try{sessao=localStorage.getItem('cacx_sessao');}catch(e){}
+async function banco(f,b){try{const r=await fetch(BANCO+f,{method:'POST',headers:{'Content-Type':'application/json',apikey:CHAVE},body:JSON.stringify(b),signal:AbortSignal.timeout?AbortSignal.timeout(9000):undefined});return r.ok?await r.json():null;}catch(e){return null;}}
+function salvarConta(){if(sessao)return banco('cacx_salvar',{p_token:sessao,p_dados:dados,p_passo:passoIdx,p_assinatura:passoIdx===12?assinaturaImg:null});}
 let voltarResolver=null;
 function pedirVoltar(){if(voltarResolver){const r=voltarResolver;voltarResolver=null;r('v');}}
 async function jogar(de){const bv=document.getElementById('btnVoltar');rodape.style.display='none';
  if(de===0){marcarEtapa();const a=await escolher('Para montar o seu CAC, eu recebo cada resposta sua assim que você preenche. Uso os dados só neste processo.',[['Concordo e quero jogar','ok',0,1]]);}
  for(let i=de;i<passos.length;i++){passoIdx=i;bv.style.display=i?'block':'none';
-  const vp=new Promise(r=>{voltarResolver=r;}),r=await Promise.race([passos[i]().then(()=>'ok'),vp]);voltarResolver=null;
+  const vp=new Promise(r=>{voltarResolver=r;}),r=await Promise.race([passos[i]().then(z=>z&&z.ir?z:'ok'),vp]);voltarResolver=null;
   if(r==='v'){i=Math.max(-1,i-2);continue;}
-  passoIdx=i+1;salvar();gravar((i+1)+'/12 '+CAMPOS[i][1]+(i===11?(dados.processo==='sim'?' (responde a processo)':' (assinou os documentos)'):''));marcarEtapa();somMoeda();moedas(6);mascEl.classList.remove('comemora');void mascEl.offsetWidth;mascEl.classList.add('comemora');await new Promise(r=>setTimeout(r,420));}
+  if(r.ir){i=r.ir-1;passoIdx=r.ir;salvar();marcarEtapa();continue;}
+  passoIdx=i+1;salvar();salvarConta();gravar((i+1)+'/12 '+CAMPOS[i][1]+(i===11?(dados.processo==='sim'?' (responde a processo)':' (assinou os documentos)'):''));marcarEtapa();somMoeda();moedas(6);mascEl.classList.remove('comemora');void mascEl.offsetWidth;mascEl.classList.add('comemora');await new Promise(r=>setTimeout(r,420));}
  finalizar();}
 let salvo=null;try{salvo=JSON.parse(localStorage.getItem('cacx_progresso')||'null');}catch(e){}
 if(!salvo||salvo.v!==2){try{localStorage.removeItem('cacx_progresso');}catch(e){}salvo=null;}
@@ -459,7 +471,7 @@ if(salvo&&salvo.passoIdx>0&&salvo.passoIdx<passos.length)document.getElementById
 document.getElementById('btnVoltar').addEventListener('click',e=>{e.stopPropagation();pedirVoltar();});
 let entrou=false;
 function entrar(de){if(entrou)return;entrou=true;destravarSom();musica();somEntrada();const en=document.getElementById('entrada');en.style.opacity='0';setTimeout(()=>en.remove(),700);
- if(!de){try{localStorage.removeItem('cacx_progresso');}catch(e){}dados={};}else dados=salvo.dados;jogar(de);}
+ if(!de){try{localStorage.removeItem('cacx_progresso');}catch(e){}dados={};}else dados=salvo.dados;if(!de)sessao=null;jogar(de);}
 document.getElementById('btnRetomar').addEventListener('click',e=>{e.stopPropagation();entrar(salvo.passoIdx);});
 document.getElementById('entrada').addEventListener('click',()=>entrar(0));
 /* Música em todo o site: começa no primeiro toque e volta quando a pessoa retorna à tela. */
