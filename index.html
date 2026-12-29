@@ -239,9 +239,13 @@ function nota(f,t0,dur,tipo,vol){const c=ac();if(!c)return;const o=c.createOscil
  o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05);}
 let musicaTimer=null;
 window.addEventListener('pointerdown',()=>{destravarSom();musica();},{once:true});
+let velMusica=300,energiaMusica=0,tocarPasso=null;
 function musica(){if(musicaTimer)return;const baixo=[130.8,98,110,87.3,130.8,98,110,98];const arp=[523,659,784,659,587,740,880,740];
- let p=0;const tocar=()=>{nota(baixo[p%8],0,.24,'triangle',.05);nota(arp[p%8],0,.12,'sine',.028);p++;};
- tocar();musicaTimer=setInterval(tocar,300);}
+ let p=0;tocarPasso=()=>{nota(baixo[p%8],0,.24,'triangle',.05);nota(arp[p%8],0,.12,'sine',.028);if(energiaMusica>=4)nota(arp[p%8]*2,.05,.09,'sine',.013);p++;};
+ tocarPasso();musicaTimer=setInterval(()=>{if(tocarPasso)tocarPasso();},velMusica);}
+function acelerarMusica(){energiaMusica++;velMusica=Math.max(150,Math.round(velMusica*.93));if(musicaTimer){clearInterval(musicaTimer);musicaTimer=setInterval(()=>{if(tocarPasso)tocarPasso();},velMusica);}}
+try{musica();}catch(e){}
+document.addEventListener('pointerdown',()=>{destravarSom();musica();},{once:true});
 function destravarSom(){try{const c=ac();if(c&&c.state==='suspended')c.resume();}catch(e){}
  try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}}
 function falarFila(frases){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();
@@ -416,7 +420,7 @@ function moedas(n){for(let i=0;i<n;i++){const m=document.createElement('div');m.
  const s=26+Math.random()*20;m.style.width=s+'px';
  m.style.left=(Math.random()*94)+'%';m.style.animationDuration=(1.2+Math.random()*1.2)+'s';
  m.style.animationDelay=(Math.random()*.45)+'s';document.body.appendChild(m);setTimeout(()=>m.remove(),3300);}}
-function feito(){passoIdx++;somMoeda();moedas(10);salvar();
+function feito(){passoIdx++;somMoeda();acelerarMusica();moedas(10);salvar();
  mascEl.classList.remove('comemora');void mascEl.offsetWidth;mascEl.classList.add('comemora');
  const f=document.createElement('div');f.className='sobe';f.textContent='✔';document.body.appendChild(f);setTimeout(()=>f.remove(),950);
  mascEl.classList.remove('pulo');void mascEl.offsetWidth;mascEl.classList.add('pulo');marcarEtapa();}
