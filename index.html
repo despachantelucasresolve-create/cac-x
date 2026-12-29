@@ -153,6 +153,7 @@ function nota(f,t0,dur,tipo,vol){const c=ac();if(!c)return;const o=c.createOscil
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.14,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05);}
 let musicaTimer=null;
+window.addEventListener('pointerdown',()=>{destravarSom();musica();},{once:true});
 function musica(){if(musicaTimer)return;const baixo=[130.8,98,110,87.3,130.8,98,110,98];const arp=[523,659,784,659,587,740,880,740];
  let p=0;const tocar=()=>{nota(baixo[p%8],0,.24,'triangle',.05);nota(arp[p%8],0,.12,'sine',.028);p++;};
  tocar();musicaTimer=setInterval(tocar,300);}
@@ -308,10 +309,16 @@ async function revisao(){await digitando(500);marcarEtapa();
  meio.appendChild(r);
  const a=await botoes([['Enviar para revisão humana','ok',0,1]]);
  return a;}
+function esperaCPF(){return new Promise(res=>{limpar();somMissao();falar('CPF.');
+ const inp=document.createElement('input');inp.className='quadrocpf';inp.placeholder='CPF.';
+ inp.setAttribute('inputmode','numeric');inp.setAttribute('autocomplete','off');
+ inp.addEventListener('input',()=>{let v=inp.value.replace(/\D/g,'').slice(0,11);
+  inp.value=v.replace(/(\d{3})(?=\d)/g,'$1.').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  if(v.length===11){somMoeda();inp.blur();setTimeout(()=>res(v),350);}});
+ meio.appendChild(inp);setTimeout(()=>{try{inp.focus();}catch(e){}},80);});}
 const passos=[
  async()=>{esferas(0,true);
-  await pedido('CPF.',500);
-  let cpf='';do{cpf=(await esperaTexto()).replace(/\D/g,'');if(cpf.length!==11)await pedido('11 números.',380);}while(cpf.length!==11);
+  const cpf=await esperaCPF();
   dados.cpf=cpf;dados.pasta={id:'P'+Date.now().toString(36).toUpperCase(),nome:null,cpf:cpf,anexos:[],consentimento:new Date().toISOString()};
   await montarArma();
   await conquista(1,'CERTIDÃO FEDERAL','MG • EMITIDA');esferas(1,false);
