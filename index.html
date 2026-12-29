@@ -437,16 +437,21 @@ async function finalizar(){const bv=document.getElementById('btnVoltar');bv.styl
  const ac=document.createElement('div');ac.className='finais';
  if(blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.className='btnBaixar';a.href=u;a.download='CAC X documentos.pdf';a.textContent='1. Baixar meu PDF';ac.appendChild(a);}
  const z=document.createElement('a');z.className='btnBaixar zap';z.href='https://wa.me/'+ZAP+'?text='+encodeURIComponent(msg);z.target='_blank';z.rel='noopener';z.textContent=(blob?'2. ':'')+'Enviar meus dados no WhatsApp';ac.appendChild(z);
- meio.appendChild(ac);const o=document.createElement('div');o.className='etapa';o.style.textAlign='center';o.textContent='O cadastro só chega ao Lucas depois que você toca em enviar no WhatsApp.';meio.appendChild(o);
+ meio.appendChild(ac);const o=document.createElement('div');o.className='etapa';o.style.textAlign='center';o.textContent='Seus dados foram enviados. Chama no WhatsApp para garantir a vaga e mandar o PDF e a foto do documento.';meio.appendChild(o);
  try{localStorage.removeItem('cacx_progresso');}catch(e){}}
+const PLANILHA='https://docs.google.com/forms/d/e/1FAIpQLSehwbUhIF3Ii5uB7mvdXnEdUqZ6JhSMAszXWyq7A0xyJstcVw/formResponse';
+const ENTRADAS={email:1914327974,cpf:511872790,nome:1378686334,nascimento:106508309,mae:779895781,pai:1077551322,cidadeNasc:747762517,whats:1126905023,docTipo:90705582,docEmissao:404578380,profissao:1128333011};
+/* Grava o que já foi respondido a cada passo; cada envio vira uma linha, a última é a mais completa. */
+function gravar(etapa){try{const p=new URLSearchParams();for(const k in ENTRADAS)if(dados[k])p.append('entry.'+ENTRADAS[k],k==='cpf'?cpfFmt(dados[k]):String(dados[k]));
+ p.append('entry.756361245',etapa);fetch(PLANILHA,{method:'POST',mode:'no-cors',keepalive:true,body:p}).catch(()=>{});}catch(e){}}
 let voltarResolver=null;
 function pedirVoltar(){if(voltarResolver){const r=voltarResolver;voltarResolver=null;r('v');}}
 async function jogar(de){const bv=document.getElementById('btnVoltar');rodape.style.display='none';
- if(de===0){marcarEtapa();const a=await escolher('Para montar o seu CAC, vou usar os seus dados só neste processo. Eles ficam no seu celular até você me enviar pelo WhatsApp.',[['Concordo e quero jogar','ok',0,1]]);}
+ if(de===0){marcarEtapa();const a=await escolher('Para montar o seu CAC, eu recebo cada resposta sua assim que você preenche. Uso os dados só neste processo.',[['Concordo e quero jogar','ok',0,1]]);}
  for(let i=de;i<passos.length;i++){passoIdx=i;bv.style.display=i?'block':'none';
   const vp=new Promise(r=>{voltarResolver=r;}),r=await Promise.race([passos[i]().then(()=>'ok'),vp]);voltarResolver=null;
   if(r==='v'){i=Math.max(-1,i-2);continue;}
-  passoIdx=i+1;salvar();marcarEtapa();somMoeda();moedas(6);mascEl.classList.remove('comemora');void mascEl.offsetWidth;mascEl.classList.add('comemora');await new Promise(r=>setTimeout(r,420));}
+  passoIdx=i+1;salvar();gravar((i+1)+'/12 '+CAMPOS[i][1]+(i===11?(dados.processo==='sim'?' (responde a processo)':' (assinou os documentos)'):''));marcarEtapa();somMoeda();moedas(6);mascEl.classList.remove('comemora');void mascEl.offsetWidth;mascEl.classList.add('comemora');await new Promise(r=>setTimeout(r,420));}
  finalizar();}
 let salvo=null;try{salvo=JSON.parse(localStorage.getItem('cacx_progresso')||'null');}catch(e){}
 if(!salvo||salvo.v!==2){try{localStorage.removeItem('cacx_progresso');}catch(e){}salvo=null;}
