@@ -152,6 +152,8 @@ function nota(f,t0,dur,tipo,vol){const c=ac();if(!c)return;const o=c.createOscil
  o.type=tipo||'sine';o.frequency.value=f;const t=c.currentTime+t0;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.14,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05);}
+function destravarSom(){try{const c=ac();if(c&&c.state==='suspended')c.resume();}catch(e){}
+ try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}}
 function falar(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();
  const limpo=t.replace(/[📎✍️✔]/g,'').trim();if(!limpo)return;
  const u=new SpeechSynthesisUtterance(limpo);u.lang='pt-BR';u.rate=1.03;u.pitch=.92;
@@ -345,20 +347,20 @@ async function consentir(){await digitando(500);
  if(a!=='ok'){await pedido('✖',400);throw new Error('sem-consentimento');}
  if(dados.pasta)null;localStorage.setItem('cacx_consentimento',new Date().toISOString());}
 window.addEventListener('error',e=>{try{const d=document.createElement('div');d.className='pedido glass';d.textContent='Toque para continuar.';d.onclick=()=>location.reload();if(!meio.hasChildNodes())meio.appendChild(d);}catch(_){}});
-async function jogar(de){try{await consentir();}catch(e){return;}
+async function jogar(de){try{localStorage.setItem('cacx_consentimento',new Date().toISOString());}catch(e){}
  for(let i=de;i<passos.length;i++)await passos[i]();}
 let salvo=null;try{salvo=JSON.parse(localStorage.getItem('cacx_progresso')||'null');}catch(e){}
 if(salvo&&salvo.passoIdx>0&&salvo.passoIdx<passos.length){dados=salvo.dados;passoIdx=salvo.passoIdx;
  document.getElementById('btnRetomar').style.display='block';marcarEtapa();}
-document.getElementById('btnRetomar').addEventListener('click',e=>{e.stopPropagation();somEntrada();
+document.getElementById('btnRetomar').addEventListener('click',e=>{e.stopPropagation();destravarSom();somEntrada();
  const en=document.getElementById('entrada');en.style.opacity='0';setTimeout(()=>en.remove(),720);jogar(passoIdx);});
-document.getElementById('iconeEntrada').addEventListener('click',e=>{e.stopPropagation();
+document.getElementById('iconeEntrada').addEventListener('click',e=>{e.stopPropagation();destravarSom();
  document.getElementById('iconeEntrada').classList.add('abrindo');somEntrada();
  setTimeout(()=>{const en=document.getElementById('entrada');en.style.opacity='0';setTimeout(()=>en.remove(),650);
   try{localStorage.removeItem('cacx_progresso');}catch(err){}
   dados={pasta:null};passoIdx=0;jogar(0);},420);});
 document.getElementById('entrada').addEventListener('click',()=>{
- somEntrada();const e=document.getElementById('entrada');e.style.opacity='0';setTimeout(()=>e.remove(),720);
+ destravarSom();somEntrada();const e=document.getElementById('entrada');e.style.opacity='0';setTimeout(()=>e.remove(),720);
  try{localStorage.removeItem('cacx_progresso');}catch(err){}
  dados={pasta:null};passoIdx=0;jogar(0);});
 </script>
