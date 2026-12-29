@@ -77,6 +77,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe
 .esferas span.alvo{animation:alvoPulse 1s ease infinite;opacity:.85;filter:none}
 .esferas span.on{opacity:1;filter:none;box-shadow:0 0 16px rgba(255,170,20,.9)}
 @keyframes alvoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.palco-arma{position:relative;width:300px;height:200px;margin:0 auto;flex:none}
+.slot{position:absolute;border:1.5px dashed rgba(232,201,122,.4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:10.5px;letter-spacing:.1em;color:rgba(232,201,122,.55);transition:all .45s}
+.slot.ok{border-style:solid;border-color:#d4af37;background:linear-gradient(160deg,rgba(212,175,55,.4),rgba(212,175,55,.12));color:#ffe9a8;box-shadow:0 0 18px rgba(212,175,55,.4)}
+.pecas{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;width:100%}
+.peca{padding:11px 15px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid rgba(212,175,55,.45);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;animation:sobe .3s;font-family:inherit}
+.peca.usada{opacity:0;pointer-events:none;transform:scale(.5);transition:all .35s}
+.cron{font-size:12.5px;color:#9fb0cc;letter-spacing:.22em;text-align:center}
+.rotulo{text-align:center;font-size:16.5px;font-weight:600}
+@keyframes tremer{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tremer{animation:tremer .3s}
 .certificado{background:linear-gradient(160deg,#fdf6d8,#ecd28a);color:#3a2c05;border-radius:18px;padding:24px 20px;width:100%;text-align:center;animation:popIn .45s cubic-bezier(.2,1.4,.3,1);box-shadow:0 24px 60px rgba(212,175,55,.35)}
 .certificado .selo{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffe9a8,#d4af37 60%,#9a7b24);display:flex;align-items:center;justify-content:center;font-size:30px;color:#5c430a;box-shadow:0 8px 20px rgba(0,0,0,.3)}
 .certificado b{font-size:19px;letter-spacing:.14em}
@@ -182,6 +192,31 @@ async function conquista(n,titulo,sub){await digitando(1500);somVitoria();moedas
  c.innerHTML='<div class="selo">★</div><b></b><small></small>';
  c.querySelector('b').textContent=titulo;c.querySelector('small').textContent=sub;meio.appendChild(c);
  await new Promise(r=>setTimeout(r,2100));}
+function somErro(){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.value=110;g.gain.setValueAtTime(.06,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.22);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.24);}catch(e){}}
+async function montarArma(){const t0=Date.now();
+ await pedido('Enquanto a Federal emite a sua certidão, você monta a sua. Peça por peça.',700,1);
+ const palco=document.createElement('div');palco.className='palco-arma';
+ const defs=[['FERROLHO',10,4,280,32],['CANO',28,48,180,22],['MOLA',28,80,180,14],['ARMAÇÃO',10,104,280,44],['GATILHO',118,156,56,30],['CARREGADOR',198,154,72,36]];
+ const slots={};defs.forEach(d=>{const s=document.createElement('div');s.className='slot';
+  s.style.left=d[1]+'px';s.style.top=d[2]+'px';s.style.width=d[3]+'px';s.style.height=d[4]+'px';s.textContent=d[0];palco.appendChild(s);slots[d[0]]=s;});
+ meio.appendChild(palco);
+ const rot=document.createElement('div');rot.className='rotulo';meio.appendChild(rot);
+ const cron=document.createElement('div');cron.className='cron';meio.appendChild(cron);
+ const iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);cron.textContent='TEMPO '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');},500);
+ const tray=document.createElement('div');tray.className='pecas';meio.appendChild(tray);
+ const embaralha=[...defs.map(d=>d[0])].sort(()=>Math.random()-.5);
+ await new Promise(res=>{let alvoIdx=0;
+  function chamar(){const alvo=defs[alvoIdx][0];rot.textContent='Encaixa: '+alvo;falar('Encaixa o '+alvo.toLowerCase());}
+  embaralha.forEach(nome=>{const b=document.createElement('button');b.className='peca';b.textContent=nome;
+   b.onclick=()=>{const alvo=defs[alvoIdx][0];
+    if(nome!==alvo){somErro();tray.classList.remove('tremer');void tray.offsetWidth;tray.classList.add('tremer');return;}
+    b.classList.add('usada');slots[nome].classList.add('ok');somMoeda();moedas(4);alvoIdx++;
+    if(alvoIdx>=defs.length){res(true);}else chamar();};
+   tray.appendChild(b);});
+  chamar();});
+ while(Date.now()-t0<50000){rot.textContent='A Federal está emitindo...';await new Promise(r=>setTimeout(r,1000));}
+ clearInterval(iv);const total=Math.round((Date.now()-t0)/1000);
+ palco.remove();tray.remove();cron.remove();rot.remove();return total;}
 function esperaUpload(){return new Promise(res=>{uploadResolve=res;fileEl.value='';fileEl.click();});}
 fileEl.addEventListener('change',()=>{const f=fileEl.files[0];if(uploadResolve){const r=uploadResolve;uploadResolve=null;
  if(f){if(dados.pasta)dados.pasta.anexos.push(f.name);r(f.name);}else r(null);}});
@@ -259,7 +294,12 @@ const passos=[
   await pedido('CPF.',500);
   let cpf='';do{cpf=(await esperaTexto()).replace(/\D/g,'');if(cpf.length!==11)await pedido('11 números.',380);}while(cpf.length!==11);
   dados.cpf=cpf;dados.pasta={id:'P'+Date.now().toString(36).toUpperCase(),nome:null,cpf:cpf,anexos:[],consentimento:new Date().toISOString()};
-  await conquista(1,'CERTIDÃO FEDERAL','MG • EMITIDA');esferas(1,false);feito();},
+  await montarArma();
+  await conquista(1,'CERTIDÃO FEDERAL','MG • EMITIDA');esferas(1,false);
+  await pedido('Essa é a sua Certidão Federal.',1500,1);
+  await pedido('Ela prova que você não responde a processo criminal na Justiça Federal.',2100);
+  await pedido('Sem ela, o Portal PF nem analisa o seu CAC. Esfera 1 de 11 — é sua.',1900);
+  feito();},
  async()=>{await pedido('Como podemos chamar você?');
   dados.nome=await esperaTexto();if(dados.pasta)dados.pasta.nome=dados.nome;feito();},
  async()=>{await pedido('Profissão.');dados.profissao=await esperaTexto();feito();},
