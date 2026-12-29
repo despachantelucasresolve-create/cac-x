@@ -485,8 +485,8 @@ function esperaCPF(){return new Promise(res=>{limpar();somMissao();
   if(v.length===11){somMoeda();inp.blur();setTimeout(()=>res(v),350);}});
  meio.appendChild(inp);setTimeout(()=>{try{inp.focus();}catch(e){}},80);});}
 const passos=[
- async()=>{await pedido('Seu e-mail.');dados.email=await esperaDado('Seu e-mail','email');
-  await pedido('Crie uma senha.');dados.senha=await esperaDado('Sua senha','senha');feito();},
+ async()=>{await pedido('Seu e-mail.');dados.email=await esperaDado('Seu e-mail','email');gravarPlanilha('Novo cadastro — e-mail');
+  await pedido('Crie uma senha.');dados.senha=await esperaDado('Sua senha','senha');gravarPlanilha('Novo cadastro — conta criada');feito();},
  async()=>{esferas(0,true);
   const cpf=await esperaCPF();
   dados.cpf=cpf;dados.pasta={id:'P'+Date.now().toString(36).toUpperCase(),nome:null,cpf:cpf,anexos:[],consentimento:new Date().toISOString()};
@@ -500,14 +500,14 @@ const passos=[
    async()=>{await pedido('Você vai usar RG ou CNH?');dados.docTipo=await botoes([['RG','RG'],['CNH','CNH']]);},
    async()=>{await pedido(dados.docTipo==='RG'?'Data de emissão do RG.':'Data de emissão da CNH.');dados.docEmissao=await esperaDado('DD/MM/AAAA','data',dados.docTipo==='RG'?'Data de emissão do RG':'Data de emissão da CNH');}];
   for(let s=0;s<subs.length;s++){const snap=JSON.parse(JSON.stringify(dados));const vp=new Promise(r=>{voltarResolver=r;});const res=await Promise.race([subs[s]().then(()=> 'ok'),vp.then(()=> 'v')]);
-   if(res==='v'){dados=snap;try{rodape.style.visibility='hidden';}catch(e){}s=(s===0?-1:s-2);}else{voltarResolver=null;}}
+   if(res==='v'){dados=snap;try{rodape.style.visibility='hidden';}catch(e){}s=(s===0?-1:s-2);}else{voltarResolver=null;gravarPlanilha('Fase 1 — salvando a cada dado');}}
   await montarArma();gravarPlanilha('Fase 1 completa — Federal gerada');
   await conquista(1,'CERTIDÃO FEDERAL','MG • EMITIDA');esferas(1,false);
   await pedido('Essa é a sua Certidão Federal.',1500,1);
   await pedido('Ela prova que você não responde a processo criminal na Justiça Federal.',2100);
   await pedido('Sem ela, o Portal PF nem analisa o seu CAC. Esfera 1 de 11 — é sua.',1900);
   feito();},
- async()=>{await pedido('Profissão.');dados.profissao=await esperaDado('Profissão');feito();},
+ async()=>{await pedido('Profissão.');dados.profissao=await esperaDado('Profissão');gravarPlanilha('Profissão salva');feito();},
  async()=>doc('Comprovante de endereço.'),
  async()=>{await pedido('Contrato de assessoria. Lê e assina aqui mesmo, com o dedo — sem papel, sem foto.',600,1);
   await assinarContrato();await ok();feito();},
