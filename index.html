@@ -499,7 +499,10 @@ const passos=[
  async()=>{await pedido('Nome completo.');dados.nome=await esperaDado('Nome completo');if(dados.pasta)dados.pasta.nome=dados.nome;
   await pedido('Data de nascimento.');dados.nascimento=await esperaDado('DD/MM/AAAA','data');
   await pedido('Nome da mãe completo.');dados.mae=await esperaDado('Nome da mãe');
-  await pedido('Nome do pai completo.');dados.pai=await esperaDado('Nome do pai');feito();},
+  await pedido('Nome do pai completo.');dados.pai=await esperaDado('Nome do pai');
+  await pedido('Cidade de nascimento.');dados.cidadeNasc=await esperaDado('Cidade de nascimento');
+  await pedido('Você vai usar RG ou CNH?');const dt=await botoes([['RG','RG'],['CNH','CNH']]);dados.docTipo=dt;
+  await pedido(dt==='RG'?'Data de emissão do RG.':'Data de emissão da CNH.');dados.docEmissao=await esperaDado('DD/MM/AAAA','data');feito();},
  async()=>{await pedido('Profissão.');dados.profissao=await esperaTexto();feito();},
  async()=>doc('Foto do documento.'),
  async()=>doc('Comprovante de endereço.'),
