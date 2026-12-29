@@ -173,7 +173,7 @@ function salvar(){try{localStorage.setItem('cacx_progresso',JSON.stringify({pass
 function marcarEtapa(){document.querySelectorAll('#fases div').forEach((d,i)=>d.classList.toggle('on',i<passoIdx));
  const cap=document.getElementById('etapaTxt');if(cap)cap.textContent=Math.min(passoIdx+1,11)+' / 11';}
 function limpar(){meio.innerHTML='';}
-function digitando(ms){return new Promise(r=>{limpar();statusEl&&(statusEl.textContent='processando');mascEl.classList.add('falando');
+function digitando(ms){ms=Math.min(ms||400,450);return new Promise(r=>{limpar();statusEl&&(statusEl.textContent='processando');mascEl.classList.add('falando');
  const d=document.createElement('div');d.className='digitando glass';d.innerHTML='<i></i><i></i><i></i>';meio.appendChild(d);
  setTimeout(()=>{mascEl.classList.remove('falando');statusEl&&(statusEl.textContent='Online');r();},ms);});}
 async function pedido(t,ms,pequeno){await digitando(ms||600);somMissao();marcarEtapa();
