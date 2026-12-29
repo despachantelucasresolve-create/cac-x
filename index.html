@@ -254,6 +254,19 @@ button,input,.peca,.slot{touch-action:manipulation}
 .finais{display:flex;flex-direction:column;gap:14px;width:100%;margin-top:8px}.finais a{text-align:center;padding:17px 18px;font-size:17px}
 .btnBaixar.zap{background:linear-gradient(180deg,#4be38a,#1faa59);color:#04240f;box-shadow:0 4px 0 #0c6b35,0 12px 26px rgba(0,0,0,.5)}
 .vitoriafinal{font-size:25px;padding:20px 16px;margin-top:4px}
+.finais .cert{width:100%;text-align:center;padding:15px 18px;font:inherit;font-size:17px;font-weight:800;border-radius:999px;background:none;border:2px solid #e8c55a;color:#ffe9a3;box-shadow:none;cursor:pointer}
+.certs-tit{font-size:21px;font-weight:900;letter-spacing:.5px;color:#ffe9a3;text-align:center;margin:6px 0 4px}
+.certs-dados{display:flex;flex-direction:column;gap:8px;margin:10px 0 16px}
+.certs-dado{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #e8c55a;border-radius:14px;background:rgba(232,197,90,.12);padding:10px 12px;font:inherit;cursor:pointer}
+.certs-dado small{flex:none;width:84px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#cdb873}
+.certs-dado strong{flex:1;min-width:0;font-size:15.5px;font-weight:700;color:#ffe9a3;overflow-wrap:anywhere}
+.certs-dado em{flex:none;font-style:normal;font-size:12.5px;font-weight:700;color:#171205;background:#e8c97a;border-radius:999px;padding:4px 10px}
+.certs-dado.copiado em{background:#4be38a}
+.certs-link{display:block;text-decoration:none;border-radius:16px;padding:13px 14px;margin:0 0 10px;background:linear-gradient(180deg,#f4d67c,#caa133);color:#231a02;box-shadow:0 3px 0 #7a5c14}
+.certs-link strong{display:block;font-size:16.5px;font-weight:800}
+.certs-link span{display:block;font-size:13.5px;font-weight:600;opacity:.85;margin-top:2px}
+.certs-outro{display:block;text-align:center;color:#ffe9a3;font-weight:700;font-size:14.5px;text-decoration:underline;margin:4px 0 12px}
+
 .btnVoltar{bottom:calc(16px + env(safe-area-inset-bottom))}
 .btnSom{position:fixed;right:12px;top:12px;z-index:90;width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,197,90,.55);background:rgba(0,0,0,.45);font-size:19px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.mascote,.dica,.palco #iconeEntrada{animation:none}}
@@ -444,7 +457,13 @@ const passos=[
 ];
 function textos(){const d=dados,q=d.nome+', nascido(a) em '+d.nascimento+', natural de '+d.cidadeNasc+', filho(a) de '+d.mae+' e de '+d.pai+', CPF nº '+cpfFmt(d.cpf)+', documento '+d.docTipo+' emitido em '+d.docEmissao+', profissão '+d.profissao+', telefone '+d.whats+', e-mail '+d.email;
  const c=d.nome+', CPF nº '+cpfFmt(d.cpf);
- const l=[];
+ const l=[['CONTRATO DE ASSESSORIA',['Contratante: '+q+'.',
+ '1. Objeto: assessoria administrativa no processo de CAC (CR), com montagem dos documentos, certidões, protocolo no Portal da Polícia Federal e acompanhamento até a decisão.',
+ '2. Prazo estimado: 30 a 60 dias após o protocolo, conforme a análise do órgão público.',
+ '3. Decisão: quem defere ou indefere é a Polícia Federal. A assessoria não garante deferimento.',
+ '4. Pagamento: conforme o combinado no atendimento.',
+ '5. Dados pessoais (LGPD): usados somente para este processo, guardados com sigilo e nunca vendidos.',
+ '6. Assinatura: eletrônica, desenhada pelo contratante, com registro de nome, CPF, data e hora.','7. Foro: Betim/MG.']]];
  if(d.processo==='nao')l.push(['DECLARAÇÃO DE INEXISTÊNCIA DE INQUÉRITO POLICIAL E PROCESSO CRIMINAL',['Eu, '+q+', DECLARO, sob as penas da lei, que não respondo a inquérito policial nem a processo criminal em qualquer esfera, federal, estadual ou militar, e que não fui condenado(a) por infração penal que me inabilite à concessão do Certificado de Registro de Colecionador, Atirador Desportivo e Caçador (CAC).','Estou ciente de que a falsidade desta declaração me sujeita às sanções civis, administrativas e penais previstas em lei.']]);
  l.push(['TERMO DE COMPROMISSO (ANEXO A)',['Eu, '+c+', ao requerer a concessão do Certificado de Registro (CR) de CAC, COMPROMETO-ME a:','I. utilizar armas de fogo, munições e demais produtos controlados estritamente dentro da legislação vigente e das finalidades declaradas neste processo;','II. manter as armas guardadas em local seguro, fora do alcance de menores e de terceiros não autorizados;','III. comunicar imediatamente à autoridade competente qualquer extravio, furto ou roubo de arma ou documento;','IV. manter atualizados meus dados cadastrais e renovar o Certificado de Registro dentro do prazo legal;','V. apresentar os documentos e laudos exigidos sempre que solicitado pelo órgão fiscalizador.','Estou ciente de que o descumprimento deste termo pode acarretar o cancelamento do registro e as demais sanções previstas em lei.']],
  ['DECLARAÇÃO DE GUARDA',['Eu, '+c+', DECLARO, sob as penas da lei, que possuo local seguro e adequado para a guarda das armas de fogo, munições e demais produtos controlados que vier a adquirir na condição de CAC, em cofre ou compartimento com acesso restrito, fora do alcance de menores de idade e de terceiros não autorizados.','Comprometo-me a manter a guarda nesses termos durante toda a vigência do Certificado de Registro e a comunicar imediatamente à autoridade competente qualquer extravio, furto ou roubo.','Estou ciente de que a falsidade desta declaração me sujeita às sanções previstas em lei, inclusive o cancelamento do registro.']]);
@@ -460,13 +479,34 @@ function assinarTudo(){return new Promise(res=>{limpar();marcarEtapa();falar('As
  cv.addEventListener('pointerdown',e=>{on=true;cv.classList.add('riscado');try{cv.setPointerCapture(e.pointerId);}catch(_){}x.beginPath();x.moveTo(...pos(e));});
  cv.addEventListener('pointermove',e=>{if(!on)return;x.lineTo(...pos(e));x.stroke();n++;});
  ['pointerup','pointercancel'].forEach(v=>cv.addEventListener(v,()=>{on=false;}));
- const er=document.createElement('div');er.className='notaassina';const tx=document.createElement('span');tx.textContent='A assinatura vale para os documentos do seu processo. ';
+ const er=document.createElement('div');er.className='notaassina';const tx=document.createElement('span');tx.textContent='A assinatura vale para o contrato e os documentos do seu processo. ';
  const lk=document.createElement('button');lk.type='button';lk.className='linkdocs';lk.textContent='Ver documentos';lk.onclick=verDocumentos;er.append(tx,lk);meio.appendChild(er);
- cv.addEventListener('pointerdown',()=>{if(er.classList.contains('erro')){er.classList.remove('erro');tx.textContent='A assinatura vale para os documentos do seu processo. ';}});
+ cv.addEventListener('pointerdown',()=>{if(er.classList.contains('erro')){er.classList.remove('erro');tx.textContent='A assinatura vale para o contrato e os documentos do seu processo. ';}});
  const a=document.createElement('div');a.className='acao';const l=document.createElement('button');l.className='sec';l.textContent='Limpar';l.onclick=()=>{x.clearRect(0,0,cv.width,cv.height);n=0;cv.classList.remove('riscado');};
  const b=document.createElement('button');b.className='ouro';b.textContent='Assinar';
  b.onclick=()=>{if(n<8){tx.textContent='Assine no quadro branco, com o dedo ou com o mouse. ';er.classList.add('erro');somErro();return;}assinaturaImg=cv.toDataURL('image/png');res();};
  a.append(l,b);meio.appendChild(a);});}
+/* Certidões: o jogo não emite; leva ao site oficial de cada Justiça com os dados prontos para copiar. */
+const CERTIDOES=[['Justiça Federal','TRF6, para quem mora em Minas. Emita as duas: PJe e eproc.','https://portal.trf6.jus.br/certidao-online7/'],
+ ['Justiça Estadual','TJMG, para quem mora em Minas. Peça a certidão criminal.','https://tjmg.jus.br/portal-tjmg/processos/certidao-judicial/'],
+ ['Justiça Militar','STM. Vale para o Brasil todo.','https://www.stm.jus.br/servicos-stm/certidao-negativa/emitir-certidao-negativa'],
+ ['Justiça Eleitoral','TSE. Peça a certidão de crimes eleitorais.','https://www.tse.jus.br/servicos-eleitorais/certidoes/certidoes']];
+const CERTIDOES_OUTROS='https://www.gov.br/pf/pt-br/assuntos/imigracao/declaracoes-e-formularios/certidoes-criminais';
+function copiaAntiga(t){try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r;}catch(e){return false;}}
+function copiar(t,el){const m=el.querySelector('em'),ok=()=>{el.classList.add('copiado');m.textContent='Copiado';setTimeout(()=>{el.classList.remove('copiado');m.textContent='Copiar';},1400);};
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>{if(copiaAntiga(t))ok();});return;}}catch(e){}
+ if(copiaAntiga(t))ok();}
+function verCertidoes(d){const o=document.createElement('div');o.className='verdocs certs';const c=document.createElement('div');c.className='verdocs-txt';
+ const h=document.createElement('div');h.className='certs-tit';h.textContent='SUAS 4 CERTIDÕES';c.appendChild(h);
+ const p=document.createElement('p');p.textContent='Cada uma sai de graça no site oficial da Justiça. Toque no dado para copiar e cole no site.';c.appendChild(p);
+ const g=document.createElement('div');g.className='certs-dados';
+ [['Nome',d.nome],['CPF',d.cpf?cpfFmt(d.cpf):''],['Nascimento',d.nascimento],['Mãe',d.mae],['Pai',d.pai]].forEach(([r,v])=>{if(!v)return;
+  const b=document.createElement('button');b.type='button';b.className='certs-dado';const s=document.createElement('small');s.textContent=r;const t=document.createElement('strong');t.textContent=v;const m=document.createElement('em');m.textContent='Copiar';
+  b.append(s,t,m);b.onclick=()=>copiar(String(v),b);g.appendChild(b);});c.appendChild(g);
+ CERTIDOES.forEach(([n,x,u],i)=>{const a=document.createElement('a');a.className='certs-link';a.href=u;a.target='_blank';a.rel='noopener';const t=document.createElement('strong');t.textContent=(i+1)+'. '+n;const s=document.createElement('span');s.textContent=x;a.append(t,s);c.appendChild(a);});
+ const ou=document.createElement('a');ou.className='certs-outro';ou.href=CERTIDOES_OUTROS;ou.target='_blank';ou.rel='noopener';ou.textContent='Mora em outro estado? Veja o site do seu estado';c.appendChild(ou);
+ const fim=document.createElement('p');fim.textContent='Baixou as 4? Me manda junto com o seu PDF no WhatsApp. Se preferir, eu emito para você.';c.appendChild(fim);
+ const f=document.createElement('button');f.type='button';f.className='verdocs-fechar';f.textContent='Fechar';f.onclick=()=>o.remove();o.append(c,f);document.querySelector('.app').appendChild(o);}
 let assinaturaImg=null;
 function gerarPDF(){const J=window.jspdf.jsPDF,p=new J({unit:'mm',format:'a4'}),ag=new Date(),dt=ag.toLocaleDateString('pt-BR'),hr=ag.toLocaleTimeString('pt-BR');
  textos().forEach(([t,ps],i)=>{if(i)p.addPage();p.setFont('helvetica','bold');p.setFontSize(10);p.setTextColor(138,109,31);p.text('CAC X',105,18,{align:'center'});
@@ -483,11 +523,12 @@ async function finalizar(){const bv=document.getElementById('btnVoltar');bv.styl
  try{blob=gerarPDF();}catch(e){limpar();bloco('Não consegui montar o PDF neste celular. Os seus dados estão prontos: me manda pelo botão.','pequeno');}
  const s=((performance.now()-t0)/1000).toFixed(1).replace('.',',');limpar();moedas(26);vitoria();somVitoria();
  const n=textos().length;
- if(blob){const v=document.createElement('div');v.className='vitoriafinal';v.textContent='🏆 '+n+' DOCUMENTOS PRONTOS';const sp=document.createElement('span');sp.textContent='Preenchidos e assinados em '+s+' s. Agora me manda os dados para eu conferir e emitir as suas certidões.';v.appendChild(sp);meio.appendChild(v);falar('Documentos prontos.');}
+ if(blob){const v=document.createElement('div');v.className='vitoriafinal';v.textContent='🏆 '+n+' DOCUMENTOS PRONTOS';const sp=document.createElement('span');sp.textContent='Contrato e anexos preenchidos e assinados em '+s+' s. Faltam só as 4 certidões: emita no botão 3 ou me manda os dados que eu emito para você.';v.appendChild(sp);meio.appendChild(v);falar('Documentos prontos.');}
  const d=dados,msg='VAGA CAC X\n\nTerminei o jogo. Meus dados:\nNome: '+d.nome+'\nCPF: '+cpfFmt(d.cpf)+'\nNascimento: '+d.nascimento+'\nMãe: '+d.mae+'\nPai: '+d.pai+'\nNatural de: '+d.cidadeNasc+'\nWhatsApp: '+d.whats+'\nE-mail: '+d.email+'\nDocumento: '+d.docTipo+', emissão '+d.docEmissao+'\nProfissão: '+d.profissao+'\nResponde a processo criminal: '+(d.processo==='nao'?'não':'sim')+'\n\nVou mandar aqui o PDF assinado e a foto do documento.';
  const ac=document.createElement('div');ac.className='finais';
  if(blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.className='btnBaixar';a.href=u;a.download='CAC X documentos.pdf';a.textContent='1. Baixar meu PDF';ac.appendChild(a);}
  const z=document.createElement('a');z.className='btnBaixar zap';z.href='https://wa.me/'+ZAP+'?text='+encodeURIComponent(msg);z.target='_blank';z.rel='noopener';z.textContent=(blob?'2. ':'')+'Enviar meus dados no WhatsApp';ac.appendChild(z);
+ const ct=document.createElement('button');ct.type='button';ct.className='btnBaixar cert';ct.textContent=(blob?'3. ':'')+'Emitir minhas 4 certidões';ct.onclick=()=>verCertidoes(d);ac.appendChild(ct);
  meio.appendChild(ac);const o=document.createElement('div');o.className='etapa';o.style.textAlign='center';o.textContent='Seus dados foram enviados. Chama no WhatsApp para garantir a vaga e mandar o PDF e a foto do documento.';meio.appendChild(o);
  try{localStorage.removeItem('cacx_progresso');}catch(e){}}
 const PLANILHA='https://docs.google.com/forms/d/e/1FAIpQLSehwbUhIF3Ii5uB7mvdXnEdUqZ6JhSMAszXWyq7A0xyJstcVw/formResponse';
