@@ -152,6 +152,10 @@ function nota(f,t0,dur,tipo,vol){const c=ac();if(!c)return;const o=c.createOscil
  o.type=tipo||'sine';o.frequency.value=f;const t=c.currentTime+t0;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.14,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05);}
+let musicaTimer=null;
+function musica(){if(musicaTimer)return;const baixo=[130.8,98,110,87.3,130.8,98,110,98];const arp=[523,659,784,659,587,740,880,740];
+ let p=0;const tocar=()=>{nota(baixo[p%8],0,.24,'triangle',.05);nota(arp[p%8],0,.12,'sine',.028);p++;};
+ tocar();musicaTimer=setInterval(tocar,300);}
 function destravarSom(){try{const c=ac();if(c&&c.state==='suspended')c.resume();}catch(e){}
  try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}}
 function falar(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();
@@ -306,10 +310,6 @@ async function revisao(){await digitando(500);marcarEtapa();
  return a;}
 const passos=[
  async()=>{esferas(0,true);
-  await pedido('Você entrou no jogo para se tornar um CAC.',1500,1);
-  await pedido('Só os fortes vencerão.',1700);
-  await pedido('Sua primeira fase: conquistar a sua certidão federal.',1900);
-  await pedido('Ela é 1 das 11 esferas para protocolar o seu CAC de atirador — no padrão.',2100);
   await pedido('CPF.',500);
   let cpf='';do{cpf=(await esperaTexto()).replace(/\D/g,'');if(cpf.length!==11)await pedido('11 números.',380);}while(cpf.length!==11);
   dados.cpf=cpf;dados.pasta={id:'P'+Date.now().toString(36).toUpperCase(),nome:null,cpf:cpf,anexos:[],consentimento:new Date().toISOString()};
@@ -354,13 +354,13 @@ if(salvo&&salvo.passoIdx>0&&salvo.passoIdx<passos.length){dados=salvo.dados;pass
  document.getElementById('btnRetomar').style.display='block';marcarEtapa();}
 document.getElementById('btnRetomar').addEventListener('click',e=>{e.stopPropagation();destravarSom();somEntrada();
  const en=document.getElementById('entrada');en.style.opacity='0';setTimeout(()=>en.remove(),720);jogar(passoIdx);});
-document.getElementById('iconeEntrada').addEventListener('click',e=>{e.stopPropagation();destravarSom();
+document.getElementById('iconeEntrada').addEventListener('click',e=>{e.stopPropagation();destravarSom();musica();
  document.getElementById('iconeEntrada').classList.add('abrindo');somEntrada();
  setTimeout(()=>{const en=document.getElementById('entrada');en.style.opacity='0';setTimeout(()=>en.remove(),650);
   try{localStorage.removeItem('cacx_progresso');}catch(err){}
   dados={pasta:null};passoIdx=0;jogar(0);},420);});
 document.getElementById('entrada').addEventListener('click',()=>{
- destravarSom();somEntrada();const e=document.getElementById('entrada');e.style.opacity='0';setTimeout(()=>e.remove(),720);
+ destravarSom();musica();somEntrada();const e=document.getElementById('entrada');e.style.opacity='0';setTimeout(()=>e.remove(),720);
  try{localStorage.removeItem('cacx_progresso');}catch(err){}
  dados={pasta:null};passoIdx=0;jogar(0);});
 </script>
