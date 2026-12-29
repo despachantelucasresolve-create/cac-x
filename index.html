@@ -484,7 +484,7 @@ function esperaDado(ph,mask){return new Promise(res=>{limpar();
  box.appendChild(inp);box.appendChild(go);meio.appendChild(box);
  setTimeout(()=>{try{inp.focus();}catch(e){}},80);
  let done=false;const fim=()=>{if(done)return;const v=inp.value.trim();if(!v)return;done=true;res(v);};
- inp.addEventListener('input',()=>{if(mask==='data'){let d=inp.value.replace(/\D/g,'').slice(0,8);let s=d.slice(0,2);if(d.length>2)s+='/'+d.slice(2,4);if(d.length>4)s+='/'+d.slice(4,8);inp.value=s;if(s.length===10)fim();}});
+ inp.addEventListener('input',()=>{if(mask==='data'){let d=inp.value.replace(/\D/g,'').slice(0,8);let s=d.slice(0,2);if(d.length>2)s+='/'+d.slice(2,4);if(d.length>4)s+='/'+d.slice(4,8);inp.value=s;if(s.length===10)fim();}else if(mask==='fone'){let d=inp.value.replace(/\D/g,'').slice(0,11);let s='';if(d.length>0)s='('+d.slice(0,2);if(d.length>=2)s+=') ';if(d.length>2)s+=d.slice(2,d.length>10?7:6);if(d.length>6)s+='-'+d.slice(d.length>10?7:6,11);inp.value=s;if(d.length===11)fim();}});
  inp.addEventListener('keydown',e=>{if(e.key==='Enter')fim();});
  go.addEventListener('click',fim);});}
 function esperaCPF(){return new Promise(res=>{limpar();somMissao();
@@ -514,6 +514,7 @@ const passos=[
   await pedido('Nome da mãe completo.');dados.mae=await esperaDado('Nome da mãe');
   await pedido('Nome do pai completo.');dados.pai=await esperaDado('Nome do pai');
   await pedido('Cidade de nascimento.');dados.cidadeNasc=await esperaDado('Cidade de nascimento');
+  await pedido('Seu WhatsApp.');dados.whats=await esperaDado('(00) 00000-0000','fone');
   await pedido('Você vai usar RG ou CNH?');const dt=await botoes([['RG','RG'],['CNH','CNH']]);dados.docTipo=dt;
   await pedido(dt==='RG'?'Data de emissão do RG.':'Data de emissão da CNH.');dados.docEmissao=await esperaDado('DD/MM/AAAA','data');feito();},
  async()=>{await pedido('Profissão.');dados.profissao=await esperaDado('Profissão');feito();},
