@@ -76,6 +76,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe
 .esferas span.alvo{animation:alvoPulse 1s ease infinite;opacity:.85;filter:none}
 .esferas span.on{opacity:1;filter:none;box-shadow:0 0 16px rgba(255,170,20,.9)}
 @keyframes alvoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.arma-final{width:300px;max-width:88vw;border-radius:18px;animation:popIn .6s cubic-bezier(.2,1.4,.3,1);box-shadow:0 0 44px rgba(212,175,55,.45)}
 .palco-arma{position:relative;width:300px;height:200px;margin:0 auto;flex:none}
 .slot{position:absolute;border:1.5px dashed rgba(232,201,122,.4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:10.5px;letter-spacing:.1em;color:rgba(232,201,122,.55);transition:all .45s}
 .slot.ok{border-style:solid;border-color:#d4af37;background:linear-gradient(160deg,rgba(212,175,55,.4),rgba(212,175,55,.12));color:#ffe9a8;box-shadow:0 0 18px rgba(212,175,55,.4)}
@@ -215,7 +216,11 @@ async function montarArma(){const t0=Date.now();
     if(alvoIdx>=defs.length){res(true);}else chamar();};
    tray.appendChild(b);});
   chamar();});
- while(Date.now()-t0<50000){rot.textContent='A Federal está emitindo...';await new Promise(r=>setTimeout(r,1000));}
+ rot.textContent='Montada.';falar('Montada.');
+ const img=document.createElement('img');img.className='arma-final';img.src=ARMA_URI;img.alt='Arma montada';
+ palco.replaceWith(img);moedas(18);somVitoria();
+ while(Date.now()-t0<50000){await new Promise(r=>setTimeout(r,1000));}
+ img.remove();
  clearInterval(iv);const total=Math.round((Date.now()-t0)/1000);
  palco.remove();tray.remove();cron.remove();rot.remove();return total;}
 function esperaUpload(){return new Promise(res=>{uploadResolve=res;fileEl.value='';fileEl.click();});}
