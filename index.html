@@ -171,9 +171,9 @@ function salvar(){try{localStorage.setItem('cacx_progresso',JSON.stringify({pass
 function marcarEtapa(){document.querySelectorAll('#fases div').forEach((d,i)=>d.classList.toggle('on',i<passoIdx));
  const cap=document.getElementById('etapaTxt');if(cap)cap.textContent=Math.min(passoIdx+1,11)+' / 11';}
 function limpar(){meio.innerHTML='';}
-function digitando(ms){return new Promise(r=>{limpar();statusEl.textContent='processando';mascEl.classList.add('falando');
+function digitando(ms){return new Promise(r=>{limpar();statusEl&&(statusEl.textContent='processando');mascEl.classList.add('falando');
  const d=document.createElement('div');d.className='digitando glass';d.innerHTML='<i></i><i></i><i></i>';meio.appendChild(d);
- setTimeout(()=>{mascEl.classList.remove('falando');statusEl.textContent='Online';r();},ms);});}
+ setTimeout(()=>{mascEl.classList.remove('falando');statusEl&&(statusEl.textContent='Online');r();},ms);});}
 async function pedido(t,ms,pequeno){await digitando(ms||600);somMissao();marcarEtapa();
  const d=document.createElement('div');d.className='pedido glass'+(pequeno?' pequeno':'');d.textContent=t;meio.appendChild(d);falar(t);
  const c=document.createElement('div');c.className='etapa';c.id='etapaTxt';c.textContent=Math.min(passoIdx+1,11)+' / 11';meio.appendChild(c);}
@@ -342,6 +342,7 @@ async function consentir(){await digitando(500);
  const a=await botoes([['✔','ok',0,1],['✖','nao',1]]);
  if(a!=='ok'){await pedido('✖',400);throw new Error('sem-consentimento');}
  if(dados.pasta)null;localStorage.setItem('cacx_consentimento',new Date().toISOString());}
+window.addEventListener('error',e=>{try{const d=document.createElement('div');d.className='pedido glass';d.textContent='Toque para continuar.';d.onclick=()=>location.reload();if(!meio.hasChildNodes())meio.appendChild(d);}catch(_){}});
 async function jogar(de){try{await consentir();}catch(e){return;}
  for(let i=de;i<passos.length;i++)await passos[i]();}
 let salvo=null;try{salvo=JSON.parse(localStorage.getItem('cacx_progresso')||'null');}catch(e){}
