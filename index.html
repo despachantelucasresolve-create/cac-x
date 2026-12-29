@@ -266,7 +266,7 @@ async function conquista(n,titulo,sub){await digitando(1500);somVitoria();moedas
  c.querySelector('b').textContent=titulo;c.querySelector('small').textContent=sub;meio.appendChild(c);
  await new Promise(r=>setTimeout(r,2100));}
 function somErro(){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.value=110;g.gain.setValueAtTime(.06,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.22);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.24);}catch(e){}}
-async function svgPeca(nome,w,hh,solido){
+function svgPeca(nome,w,hh,solido){
  const F={
  'FERROLHO':`<rect x="3" y="8" width="${w-6}" height="${hh-16}" rx="7"/><rect x="${w-60}" y="1" width="11" height="9" rx="2"/><path d="M${w-48} 12 l7 ${hh-24} M${w-35} 12 l7 ${hh-24} M${w-22} 12 l7 ${hh-24}" fill="none" stroke-width="3"/>`,
  'CANO':`<rect x="3" y="${hh/2-5}" width="${w-6}" height="10" rx="5"/><circle cx="11" cy="${hh/2}" r="7.5"/>`,
