@@ -516,7 +516,7 @@ const passos=[
   await pedido('Cidade de nascimento.');dados.cidadeNasc=await esperaDado('Cidade de nascimento');
   await pedido('Você vai usar RG ou CNH?');const dt=await botoes([['RG','RG'],['CNH','CNH']]);dados.docTipo=dt;
   await pedido(dt==='RG'?'Data de emissão do RG.':'Data de emissão da CNH.');dados.docEmissao=await esperaDado('DD/MM/AAAA','data');feito();},
- async()=>{await pedido('Profissão.');dados.profissao=await esperaTexto();feito();},
+ async()=>{await pedido('Profissão.');dados.profissao=await esperaDado('Profissão');feito();},
  async()=>doc('Foto do documento.'),
  async()=>doc('Comprovante de endereço.'),
  async()=>{await pedido('Contrato de assessoria. Lê e assina aqui mesmo, com o dedo — sem papel, sem foto.',600,1);
