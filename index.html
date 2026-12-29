@@ -465,7 +465,7 @@ async function revisao(){await digitando(500);marcarEtapa();
 function esperaDado(ph,mask,rotulo){return new Promise(res=>{limpar();
  if(rotulo){const lb=document.createElement('div');lb.className='rotulodado';lb.textContent=rotulo;meio.appendChild(lb);}
  const box=document.createElement('div');box.className='quadrodado';
- const inp=document.createElement('input');inp.type='text';inp.placeholder=ph;inp.autocomplete='off';
+ const inp=document.createElement('input');inp.type=(mask==='senha')?'password':(mask==='email')?'email':'text';inp.placeholder=ph;inp.autocomplete='off';
  const go=document.createElement('button');go.type='button';go.textContent='➤';go.className='vai';
  box.appendChild(inp);box.appendChild(go);meio.appendChild(box);
  setTimeout(()=>{try{inp.focus();}catch(e){}},80);
@@ -485,6 +485,8 @@ function esperaCPF(){return new Promise(res=>{limpar();somMissao();
   if(v.length===11){somMoeda();inp.blur();setTimeout(()=>res(v),350);}});
  meio.appendChild(inp);setTimeout(()=>{try{inp.focus();}catch(e){}},80);});}
 const passos=[
+ async()=>{await pedido('Seu e-mail.');dados.email=await esperaDado('Seu e-mail','email');
+  await pedido('Crie uma senha.');dados.senha=await esperaDado('Sua senha','senha');feito();},
  async()=>{esferas(0,true);
   const cpf=await esperaCPF();
   dados.cpf=cpf;dados.pasta={id:'P'+Date.now().toString(36).toUpperCase(),nome:null,cpf:cpf,anexos:[],consentimento:new Date().toISOString()};
@@ -499,14 +501,13 @@ const passos=[
    async()=>{await pedido(dados.docTipo==='RG'?'Data de emissão do RG.':'Data de emissão da CNH.');dados.docEmissao=await esperaDado('DD/MM/AAAA','data',dados.docTipo==='RG'?'Data de emissão do RG':'Data de emissão da CNH');}];
   for(let s=0;s<subs.length;s++){const snap=JSON.parse(JSON.stringify(dados));const vp=new Promise(r=>{voltarResolver=r;});const res=await Promise.race([subs[s]().then(()=> 'ok'),vp.then(()=> 'v')]);
    if(res==='v'){dados=snap;try{rodape.style.visibility='hidden';}catch(e){}s=(s===0?-1:s-2);}else{voltarResolver=null;}}
-  await montarArma();
+  await montarArma();gravarPlanilha('Fase 1 completa — Federal gerada');
   await conquista(1,'CERTIDÃO FEDERAL','MG • EMITIDA');esferas(1,false);
   await pedido('Essa é a sua Certidão Federal.',1500,1);
   await pedido('Ela prova que você não responde a processo criminal na Justiça Federal.',2100);
   await pedido('Sem ela, o Portal PF nem analisa o seu CAC. Esfera 1 de 11 — é sua.',1900);
   feito();},
  async()=>{await pedido('Profissão.');dados.profissao=await esperaDado('Profissão');feito();},
- async()=>doc('Foto do documento.'),
  async()=>doc('Comprovante de endereço.'),
  async()=>{await pedido('Contrato de assessoria. Lê e assina aqui mesmo, com o dedo — sem papel, sem foto.',600,1);
   await assinarContrato();await ok();feito();},
@@ -526,7 +527,7 @@ const passos=[
   try{localStorage.removeItem('cacx_progresso');}catch(e){}
   await pedido('Recebido. O navegador interno protocola por trás com a sua sessão. Você só acompanha.',500,1);
   try{meio.querySelectorAll('*').forEach(el=>{if(el.children.length===0&&/^[.\u2022]{3}$/.test(el.textContent.trim()))el.remove();});}catch(e){}
-  const vf=document.createElement('div');vf.className='vitoriafinal';vf.innerHTML='🏆 PROTOCOLO A CAMINHO<span>Vitória — as 11 esferas são suas.</span>';meio.appendChild(vf);moedas(20);bolhaCertidao();}
+  const vf=document.createElement('div');vf.className='vitoriafinal';vf.innerHTML='🏆 PROTOCOLO A CAMINHO<span>Vitória — as 11 esferas são suas.</span>';meio.appendChild(vf);moedas(20);bolhaCertidao();gravarPlanilha('Concluiu as 11 fases');}
 ];
 async function consentir(){await digitando(500);
  const a=await botoes([['✔','ok',0,1],['✖','nao',1]]);
@@ -535,6 +536,12 @@ async function consentir(){await digitando(500);
 window.addEventListener('error',e=>{try{const d=document.createElement('div');d.className='pedido glass';d.textContent='Toque para continuar.';d.onclick=()=>location.reload();if(!meio.hasChildNodes())meio.appendChild(d);}catch(_){}});
 let voltarResolver=null;
 function pedirVoltar(){if(voltarResolver){const r=voltarResolver;voltarResolver=null;r();}}
+
+const PLANILHA_URL='https://docs.google.com/forms/d/e/1FAIpQLSehwbUhIF3Ii5uB7mvdXnEdUqZ6JhSMAszXWyq7A0xyJstcVw/formResponse';
+const PLANILHA_CAMPOS={email:'entry.EMAIL',cpf:'entry.CPF',nome:'entry.NOME',nascimento:'entry.NASC',mae:'entry.MAE',pai:'entry.PAI',cidade:'entry.CIDADE',whats:'entry.WHATS',doc:'entry.DOC',emissao:'entry.EMISSAO',profissao:'entry.PROF',etapa:'entry.ETAPA'};
+function gravarPlanilha(etapa){try{const p=new URLSearchParams();const d=dados||{};const set=(k,v)=>{if(PLANILHA_CAMPOS[k]&&v)p.append(PLANILHA_CAMPOS[k],String(v));};
+ set('email',d.email);set('cpf',d.cpf);set('nome',d.nome);set('nascimento',d.nascimento);set('mae',d.mae);set('pai',d.pai);set('cidade',d.cidadeNasc);set('whats',d.whats);set('doc',d.docTipo);set('emissao',d.docEmissao);set('profissao',d.profissao);set('etapa',etapa);
+ fetch(PLANILHA_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:p.toString()});}catch(e){}}
 async function jogar(de){const tt=document.getElementById('titulo3d');if(tt)tt.style.display='block';const bv=document.getElementById('btnVoltar');if(bv)bv.style.display='block';try{localStorage.setItem('cacx_consentimento',new Date().toISOString());}catch(e){}
  const hist=[];
  for(let i=de;i<passos.length;i++){hist.push(JSON.parse(JSON.stringify(dados||{})));
