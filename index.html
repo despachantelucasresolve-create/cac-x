@@ -309,8 +309,8 @@ async function revisao(){await digitando(500);marcarEtapa();
  meio.appendChild(r);
  const a=await botoes([['Enviar para revisão humana','ok',0,1]]);
  return a;}
-function esperaCPF(){return new Promise(res=>{limpar();somMissao();falar('CPF.');
- const inp=document.createElement('input');inp.className='quadrocpf';inp.placeholder='CPF.';
+function esperaCPF(){return new Promise(res=>{limpar();somMissao();falar('CPF:');
+ const inp=document.createElement('input');inp.className='quadrocpf';inp.placeholder='CPF:';
  inp.setAttribute('inputmode','numeric');inp.setAttribute('autocomplete','off');
  inp.addEventListener('input',()=>{let v=inp.value.replace(/\D/g,'').slice(0,11);
   inp.value=v.replace(/(\d{3})(?=\d)/g,'$1.').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
